@@ -238,5 +238,33 @@
                               ["cuda", "GPU"]]}
       }
     }
+  },
+  "sd.cpp": {
+    "label": "stable-diffusion.cpp",
+    "desc": {
+      "en": "Headless OpenAI server for image models (FLUX, Qwen-Image, Z-Image…) in GGUF / safetensors: /v1/images. Lightweight C++, no Python stack. The VAE and the text encoder go in the model's extra arguments (--vae, --llm).",
+      "fr": "Serveur OpenAI headless pour les modèles d'image (FLUX, Qwen-Image, Z-Image…) en GGUF / safetensors : /v1/images. C++ léger, sans pile Python. Le VAE et l'encodeur de texte vont dans les arguments supplémentaires du modèle (--vae, --llm)."
+    },
+    "url": "https://github.com/leejet/stable-diffusion.cpp",
+    "dir": "~/llm/stable-diffusion.cpp",
+    "script": "sd.cpp.sh",
+    "disk_gb": 2,
+    "minutes": 15,
+    "requires": ["git", "cmake", "ninja", "g++", "uv"],
+    "gpu": ["nvidia"],
+    "engine": {
+      "label": "stable-diffusion.cpp",
+      "kinds": ["image"],
+      "file_ext": [".gguf", ".safetensors"],
+      "command": ["~/llm/stable-diffusion.cpp/build/bin/sd-server", "--diffusion-model", "{file}",
+                  "--listen-ip", "0.0.0.0", "--listen-port", "{port}"],
+      "health": "/v1/models",
+      "endpoint": "/v1",
+      "procs": ["sd-server"],
+      "match_file": true,
+      "repo": "~/llm/stable-diffusion.cpp",
+      "build": ["cmake", "--build", "build", "--target", "sd-server"],
+      "binary": "build/bin/sd-server"
+    }
   }
 }

@@ -88,6 +88,16 @@ The call blocks until the model is ready (up to 10 minutes) and fails with the e
 stops while loading; one swap runs at a time. An agent that runs on the model it swaps away must not
 drive the swap from that model's own turn: do it from code (a tool), between two model calls.
 
+For images, install **stable-diffusion.cpp** from the catalog (headless, no web UI). Its model points
+at the diffusion weights; the VAE and the text encoder go in **Advanced arguments**
+(`--vae /path/ae.safetensors --llm /path/encoder.gguf`, plus `--offload-to-cpu` if VRAM is short).
+Once swapped in, generate through the OpenAI API:
+
+```sh
+curl -s http://127.0.0.1:<port>/v1/images/generations -H 'Content-Type: application/json' \
+  -d '{"prompt": "a red fox in the snow", "size": "1024x1024", "response_format": "b64_json"}'
+```
+
 ## Pass extra arguments to an engine
 
 In the model form, **Advanced arguments** are appended to the end of the engine's command
