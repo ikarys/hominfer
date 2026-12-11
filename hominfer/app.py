@@ -11,6 +11,7 @@ from .services.engine_metrics import EngineMetrics
 from .services.events import EventLog
 from .services.hub import HubAdvisor
 from .services.library import Library
+from .services.swap import Swapper
 from .services.model_editor import ModelEditor
 from .services.registry import Registry
 from .services.settings import Settings
@@ -31,6 +32,7 @@ class App:
     catalog: Catalog
     hub: HubAdvisor
     events: EventLog
+    swapper: Swapper
 
 
 def build():
@@ -52,4 +54,4 @@ def build():
     catalog = Catalog(config.CATALOG_DIR, registry, config.LOG_DIR, models_dir)
     hub = HubAdvisor(registry, catalog, library, gpu=supervisor.gpu_cached, baseline_mib=supervisor.baseline_mib)
     return App(settings, registry, updates, supervisor, ModelEditor(registry, supervisor), downloads, library,
-               catalog, hub, events)
+               catalog, hub, events, Swapper(registry, supervisor, timeout_s=config.SWAP_TIMEOUT_S))

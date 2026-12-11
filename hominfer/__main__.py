@@ -1,6 +1,7 @@
 """Entry point: the `hominfer` command or python -m hominfer."""
 import os
 import signal
+import sys
 import threading
 
 from . import config
@@ -9,6 +10,9 @@ from .web.server import serve
 
 
 def main():
+    if sys.argv[1:2] == ["swap"]:
+        from .cli import swap
+        sys.exit(swap(sys.argv[2:]))
     config.migrate_legacy_config()
     config.CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)

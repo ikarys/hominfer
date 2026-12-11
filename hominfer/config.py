@@ -29,6 +29,7 @@ CATALOG_DIR = PKG / "catalog"
 WEB_DIR = PKG / "web_assets"  # the page: index.html, css/, js/
 
 POLL_S = 2.0
+SWAP_TIMEOUT_S = 600  # stop the others + load the model (a big one reads tens of GiB from disk)
 # VRAM used by the display (Windows) and WSL with no model loaded; replaced by the real value
 # as soon as the GPU is seen with no compute process
 DEFAULT_BASELINE_MIB = 1500

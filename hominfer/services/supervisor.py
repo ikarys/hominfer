@@ -19,7 +19,7 @@ from ..domain import restart as restart_rules
 from ..domain import sessions as session_rules
 from ..domain.model import clean_options
 from ..domain.status import baseline_ok, model_state, model_vram, on_gpu_for
-from ..errors import LaunchError
+from ..errors import LaunchError, NoVram
 from ..i18n import gib, tr
 from ..infra import net, processes
 from ..infra.files import cap_log, tail
@@ -308,7 +308,7 @@ class Supervisor:
         others = [self.registry.models[o]["name"] for o, s in self.snapshot.get("models", {}).items()
                   if o != mid and s.get("on_gpu") and o in self.registry.models]
         hint = tr("run.no_vram_hint", models=", ".join(others)) if others else ""
-        raise LaunchError(tr("run.no_vram", free=gib(free), need=gib(need), hint=hint))
+        raise NoVram(tr("run.no_vram", free=gib(free), need=gib(need), hint=hint))
 
     def stop(self, mid):
         with self.lock:

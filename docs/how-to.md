@@ -73,6 +73,21 @@ a name. The profile menu then switches all of them at once. Profiles are stored 
 A running card shows the model's API: **Local** (`http://127.0.0.1:<port>/v1` for most engines) and
 **LAN** (the same from other machines). Point any OpenAI-compatible client to it.
 
+## Switch the GPU between models from a script or an agent
+
+`hominfer swap <id>` (or `POST /api/swap/<id>`, body = start options) stops the running models that
+use the GPU or the target's port, starts `<id>`, and returns once it answers:
+
+```sh
+hominfer swap flux      # -> {"state": "ready", "stopped": ["qwen4"]}
+# ... generate ...
+hominfer swap qwen4     # back to the LLM
+```
+
+The call blocks until the model is ready (up to 10 minutes) and fails with the engine's error if it
+stops while loading; one swap runs at a time. An agent that runs on the model it swaps away must not
+drive the swap from that model's own turn: do it from code (a tool), between two model calls.
+
 ## Pass extra arguments to an engine
 
 In the model form, **Advanced arguments** are appended to the end of the engine's command

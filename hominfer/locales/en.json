@@ -393,6 +393,9 @@
   "run.conflict": "{who} is running (port {port}): stop it first.",
   "run.port_busy": "Port {port} is already used by another program.",
   "run.no_vram": "Not enough free VRAM: {free}, ~{need} needed{hint}.",
+  "swap.busy": "A swap is already running.",
+  "swap.timeout": "Swap given up: the model was not ready in time.",
+  "swap.failed": "The model stopped while starting.",
   "run.no_vram_hint": " ({models} uses it: stop it, or pick the CPU)",
 
   "upd.running": "Update already running.",

@@ -393,6 +393,9 @@
   "run.conflict": "{who} tourne (port {port}) : arrête-le d'abord.",
   "run.port_busy": "Le port {port} est déjà occupé par un autre programme.",
   "run.no_vram": "Pas assez de VRAM libre : {free}, il en faut ~{need}{hint}.",
+  "swap.busy": "Un swap est déjà en cours.",
+  "swap.timeout": "Swap abandonné : le modèle n'est pas prêt dans le délai.",
+  "swap.failed": "Le modèle s'est arrêté pendant son démarrage.",
   "run.no_vram_hint": " ({models} l'occupe : arrête-le, ou choisis le CPU)",
 
   "upd.running": "Mise à jour déjà en cours.",
