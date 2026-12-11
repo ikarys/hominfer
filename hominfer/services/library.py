@@ -1,6 +1,7 @@
 """The models folder: what's in it (downloads, Hugging Face cache, files put by hand), what uses
 what, deletion."""
 import json
+import os
 import shutil
 import time
 from pathlib import Path
@@ -104,6 +105,23 @@ class Library:
             hf.cache_remove(p.name[8:].replace("--", "/"), p.parent)
         else:
             shutil.rmtree(p) if p.is_dir() else p.unlink()
+
+    def remove_unused(self, file):
+        """The file of a model just removed from models.json, unless another model still uses it.
+        Inside the models folder the whole entry the library lists goes (download folder, Hugging Face
+        cache repo); outside it only a plain file goes, never a folder that may hold anything."""
+        if not file or not Path(file).exists():
+            return
+        f, root = Path(os.path.abspath(file)), Path(os.path.abspath(self.dir))
+        if f.is_relative_to(root) and f != root:
+            parts = f.relative_to(root).parts
+            top = root / parts[0]
+            if parts[0] == HF_CACHE and len(parts) > 1:
+                top = top / parts[1]
+            if not self.used_by(top):
+                self.delete(str(top.relative_to(root)))
+        elif f.is_file() and not self.used_by(f):
+            f.unlink()
 
     def free(self):
         return shutil.disk_usage(self.dir).free

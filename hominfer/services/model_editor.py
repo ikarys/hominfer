@@ -6,8 +6,8 @@ PROFILE_NAME_MAX = 80
 
 
 class ModelEditor:
-    def __init__(self, registry, supervisor):
-        self.registry, self.supervisor = registry, supervisor
+    def __init__(self, registry, supervisor, library):
+        self.registry, self.supervisor, self.library = registry, supervisor, library
 
     def _not_running(self, mid):
         if self.supervisor.is_running(mid):
@@ -19,8 +19,12 @@ class ModelEditor:
         self.registry.edit_models(lambda cfg: cfg.__setitem__(mid, {**cfg.get(mid, {}), **fields}))
 
     def delete(self, mid):
+        """Out of models.json first, then its file: a failure leaves a file to delete from the library,
+        never a model pointing at nothing."""
         self._not_running(mid)
+        file = self.registry.cfg.get(mid, {}).get("file")
         self.registry.edit_models(lambda cfg: cfg.pop(mid, None))
+        self.library.remove_unused(file)
 
     def set_profile(self, mid, name, opts):
         """opts None deletes the profile."""

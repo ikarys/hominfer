@@ -241,7 +241,7 @@
   "ui.form.save": "Enregistrer",
   "ui.form.cancel": "Annuler",
   "ui.form.delete": "Supprimer ce modèle",
-  "ui.form.delete_confirm": "Retirer {name} du launcher ? (le fichier du modèle n'est pas supprimé)",
+  "ui.form.delete_confirm": "Supprimer {name} et son fichier du disque ? (gardé s'il sert à un autre modèle)",
 
   "ui.eng.title": "Moteurs d'inférence",
   "ui.eng.sub": "installés dans ~/llm, déclarés dans engines.json",
