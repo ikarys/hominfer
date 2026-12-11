@@ -15,7 +15,7 @@ you edit by hand for the rest.
 
 - **Add a model**, **Library → Add as a model**, ⚙ in the models list: the model form (name,
   identifier, kind, engine, Hugging Face task, description, model file, port, params, advanced
-  arguments), **Delete this model** in the form (the file is kept) (`models.json`).
+  arguments), **Delete this model** in the form (its file goes too, unless another model uses it; outside the models folder only a plain file is deleted) (`models.json`).
 - In a param text field one value = fixed, several separated by commas = a menu on the card (first =
   default).
 - **Reload models.json** reads the file again after a manual edit.

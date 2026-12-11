@@ -53,5 +53,5 @@ def build():
     library = Library(models_dir, registry, downloads)
     catalog = Catalog(config.CATALOG_DIR, registry, config.LOG_DIR, models_dir)
     hub = HubAdvisor(registry, catalog, library, gpu=supervisor.gpu_cached, baseline_mib=supervisor.baseline_mib)
-    return App(settings, registry, updates, supervisor, ModelEditor(registry, supervisor), downloads, library,
+    return App(settings, registry, updates, supervisor, ModelEditor(registry, supervisor, library), downloads, library,
                catalog, hub, events, Swapper(registry, supervisor, timeout_s=config.SWAP_TIMEOUT_S))

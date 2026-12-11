@@ -241,7 +241,7 @@
   "ui.form.save": "Save",
   "ui.form.cancel": "Cancel",
   "ui.form.delete": "Delete this model",
-  "ui.form.delete_confirm": "Remove {name} from the launcher? (the model file is not deleted)",
+  "ui.form.delete_confirm": "Delete {name} and its file from the disk? (kept if another model uses it)",
 
   "ui.eng.title": "Inference engines",
   "ui.eng.sub": "installed in ~/llm, declared in engines.json",
