@@ -6,8 +6,8 @@ need git cmake ninja g++ uv
 cuda_toolkit
 git_checkout https://github.com/leejet/stable-diffusion.cpp "$INSTALL_DIR"
 cd "$INSTALL_DIR"
-step "Fetching ggml"
-git submodule update --init --depth 1 ggml
+step "Fetching submodules (ggml, CUTLASS, webp)"
+git submodule update --init --depth 1 ggml thirdparty/cutlass thirdparty/libwebp thirdparty/libwebm
 ARCH="$(cuda_arch)"
 step "Configuring (CUDA, sm_$ARCH)"
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=ON -DSD_SERVER_BUILD_FRONTEND=OFF \
@@ -15,4 +15,4 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSD_CUDA=ON -DSD_SERVER
   -DCMAKE_CUDA_ARCHITECTURES="$ARCH"
 step "Building sd-server (several minutes)"
 nice -n 10 cmake --build build --target sd-server
-build/bin/sd-server --help | head -5
+build/bin/sd-server --version
