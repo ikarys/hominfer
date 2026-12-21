@@ -26,6 +26,7 @@ class StatsHistory:
         self.rows = rules.index(items)
         self.last = None
         self.saved = None
+        self.counters = {}  # model id -> usage counters of the previous poll
 
     def observe(self, now, up):
         """Credit one poll of the models currently up."""
@@ -35,8 +36,13 @@ class StatsHistory:
             else:
                 dt = 0
             self.last = now
+            # a model not up at the previous poll starts from its current counters (no double count
+            # when the launcher restarts while the engine keeps running)
+            self.counters = {mid: self.counters.get(mid) for mid in up}
             for mid, (engine, sample) in up.items():
-                rules.credit(self.rows, now, dt, mid, engine, sample)
+                rules.credit(self.rows, now, dt, mid, engine, sample, rules.increase(self.counters[mid], sample))
+                if sample and any(sample.get(k) is not None for k in rules.USAGE):  # kept across a failed read
+                    self.counters[mid] = sample
             if self.saved is None:
                 self.saved = now
             elif now - self.saved >= self.save_every:

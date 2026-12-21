@@ -167,6 +167,8 @@
       "binary": "build/release/apps/ninfer-serve",
       "metrics": {
         "path": "/metrics",
+        "usage": {"requests": "ninfer_requests_total{outcome=\"completed\"}", "prompt": "ninfer_prompt_tokens_total",
+                  "generated": "ninfer_generation_tokens_total", "cached": "ninfer_prefix_reused_tokens_total"},
         "show": [
           {"label": {"en": "Running", "fr": "En cours"}, "value": "ninfer_requests_running"},
           {"label": {"en": "Paused", "fr": "En pause"}, "value": "ninfer_requests_paused"},

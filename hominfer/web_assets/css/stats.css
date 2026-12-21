@@ -3,12 +3,40 @@
   color: var(--accent-ink);
 }
 
+.stats-charts {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
 .stats-chart {
-  margin: 12px 0 0;
+  margin: 0;
 }
 
 .stats-chart figcaption {
-  margin-bottom: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stats-chart .legend {
+  display: inline-flex;
+  gap: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.stats-chart .key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: -1px;
 }
 
 .stats-chart svg {
@@ -22,7 +50,7 @@
 }
 
 #statsTotal {
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
 #statsCustom input {

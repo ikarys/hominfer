@@ -48,3 +48,14 @@ def test_query_returns_from_to_and_totals(tmp_path):
     assert agg["to"] == 3600
     assert agg["total"]["up"] == 2
     assert agg["total"]["busy"] == 2
+
+
+def test_usage_counts_increases_from_the_second_poll(tmp_path):
+    hist = svc.StatsHistory(tmp_path / "stats.json")
+    hist.observe(1000, {"m": ("e", {"prompt": 100.0})})  # baseline: served before we looked
+    hist.observe(1002, {"m": ("e", {"prompt": 130.0})})
+    hist.observe(1004, {"m": ("e", None)})  # failed read
+    hist.observe(1006, {"m": ("e", {"prompt": 150.0})})
+    hist.observe(1008, {})  # stopped
+    hist.observe(1010, {"m": ("e", {"prompt": 7.0})})  # back: a new baseline
+    assert hist.query(0, 3600)["total"]["prompt"] == 50

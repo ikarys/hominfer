@@ -114,6 +114,12 @@ requests running at once (against the limit), the queue peak, and how the busy t
 requests running: the data to size the engine's max concurrency. They are sampled with the other metrics
 (every 5 seconds at most), so very short requests can be missed.
 
+`metrics.usage` (optional) names the counters kept in the usage history (the Stats page):
+`{"requests": EXPR, "prompt": EXPR, "generated": EXPR, "cached": EXPR}`, any of them; `cached` is the
+part of the prompt tokens served from the prefix cache. The launcher adds what they gained between two
+reads to hourly buckets; a counter that goes down (engine restart) counts from zero again. What an
+engine served before the launcher first read it, or while the launcher was stopped, is not counted.
+
 ### `models.json`
 
 The models, written by the model form and the profile buttons of the page. Per model (the key is the
