@@ -291,6 +291,7 @@ class Supervisor:
                 "popen": popen, "opts": clean, "env": engine_rules.redact([], env)[1],
                 "vram_before": gpu and gpu["used"], "vram_load": None, "watch": restart_rules.new_watch(),
             }
+            self.stopping.discard(mid)  # a kill still finishing is about the previous run
             self.errors.pop(mid, None)
             self.sessions[mid] = session_rules.new_stats()
             self._log("run", "start_req", mid)
@@ -337,8 +338,9 @@ class Supervisor:
                     pass
         finally:
             with self.lock:
-                self.runs.pop(mid, None)
-                self.stopping.discard(mid)
+                if self.runs.get(mid, run) is run:  # else started again meanwhile: that run is not ours to forget
+                    self.runs.pop(mid, None)
+                    self.stopping.discard(mid)
 
     def shutdown(self):
         """Stop the models started here (the launcher is stopping)."""

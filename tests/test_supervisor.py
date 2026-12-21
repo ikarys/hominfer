@@ -91,3 +91,20 @@ def test_user_stop_is_not_restarted(monkeypatch, tmp_path):
     s, calls = watched(monkeypatch, tmp_path, stopping=True)
     s.poll()
     assert calls == []
+
+
+def test_a_slow_kill_does_not_forget_the_run_started_meanwhile(monkeypatch, tmp_path):
+    """Restart: the old processes are gone, so the model starts again, before the kill has finished."""
+    s, _ = watched(monkeypatch, tmp_path)
+    s.registry.models = {"m0": {"port": 9000, "engine_id": "e", "conflicts": {}, "name": "m0"}}
+    new = SimpleNamespace(poll=lambda: None)
+    monkeypatch.setattr(sup.processes, "find", lambda patterns: {})
+    monkeypatch.setattr(sup.processes, "spawn", lambda *a, **k: new)
+    monkeypatch.setattr(sup.processes, "kill_group", lambda popen: None)
+    monkeypatch.setattr(sup.net, "port_open", lambda port: False)
+    monkeypatch.setattr(sup, "clean_options", lambda m, opts: opts)
+    monkeypatch.setattr(s, "_command", lambda *a: ([], {}, 0))
+    monkeypatch.setattr(sup.processes, "terminate", lambda procs: s.start("m0", {"ctx": "2"}))
+    s.stopping.add("m0")
+    s._kill("m0", [])
+    assert s.runs["m0"]["popen"] is new and "m0" not in s.stopping
