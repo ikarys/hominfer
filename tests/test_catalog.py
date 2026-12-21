@@ -23,6 +23,14 @@ def test_catalog_entry(cid):
     assert argv and all(argv)
 
 
+@pytest.mark.parametrize("cid", ["llama.cpp", "llama.cpp-vulkan"])
+def test_llama_cpp_serves_the_metrics_it_declares(cid):
+    e = CATALOG[cid]["engine"]
+    assert "--metrics" in e["command"]  # llama-server answers 501 on /metrics without it
+    # its prompt counter leaves cached tokens out: a `cached` usage would show a wrong cache share
+    assert set(e["metrics"]["usage"]) == {"prompt", "generated"}
+
+
 def test_recipes_follow_the_gpu_vendor(tmp_path):
     from types import SimpleNamespace
 
