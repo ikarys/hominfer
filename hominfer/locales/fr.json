@@ -202,7 +202,7 @@
   "ui.ck.c_cache": "Taux de cache",
   "ui.ck.c_cache_hint": "part du prompt servie par le cache de préfixe",
   "ui.ck.decode": "décodage",
-  "ui.ck.mean_gen": "moyenne en génération",
+  "ui.ck.mean_gen": "moy.",
   "ui.ck.from_cache": "depuis le cache",
   "ui.ck.computed": "calculés",
   "ui.ck.counters": "Compteurs du moteur ({n})",

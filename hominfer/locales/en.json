@@ -202,7 +202,7 @@
   "ui.ck.c_cache": "Cache hit",
   "ui.ck.c_cache_hint": "share of the prompt served from the prefix cache",
   "ui.ck.decode": "decode",
-  "ui.ck.mean_gen": "average while generating",
+  "ui.ck.mean_gen": "avg",
   "ui.ck.from_cache": "from cache",
   "ui.ck.computed": "computed",
   "ui.ck.counters": "Engine counters ({n})",
