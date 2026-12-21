@@ -29,8 +29,8 @@ const stat = (value, unit, label, lvl = "ok", cls = "") =>
   + `<div class="ck-k">${esc(label)}</div></div>`;
 
 // a reading with a known maximum: a ten-segment level meter beside the number, one segment per started 10 %
-const meter = (value, unit, label, pct, cls = "") =>
-  `<div class="ck-stat ck-metered ${cls} ${level(pct, RED_AT, RED_AT)}">`
+const meter = (value, unit, label, pct) =>
+  `<div class="ck-stat ck-metered ${level(pct, RED_AT, RED_AT)}">`
   + `<div class="ck-meter" style="--lit:${Math.min(10, Math.max(0, Math.ceil(pct / 10)))}"></div>`
   + `<div><div class="ck-v">${esc(value)}<small>${esc(unit)}</small></div>`
   + `<div class="ck-k">${esc(label)}</div></div></div>`;
@@ -66,8 +66,8 @@ export function updateBand(st) {
     parts.push(`<div class="ck-stat"><div class="ck-k">${esc(t("ui.sys.no_gpu"))}</div></div>`);
   }
   parts.push(meter(decimal(ram.used_mib / 1024), "GB", t("ui.ck.ram_of", { total: gb(ram.total_mib) }),
-    ram.used_mib / ram.total_mib * 100, "ck-opt"));
-  parts.push(meter(String(cpu), "%", t("ui.ck.cpu_of", { n: st.cpu.count }), cpu, "ck-opt"));
+    ram.used_mib / ram.total_mib * 100));
+  parts.push(meter(String(cpu), "%", t("ui.ck.cpu_of", { n: st.cpu.count }), cpu));
   $("#ckMachine").innerHTML = parts.join("");
   const s = globalState(st);
   $("#ckLight").className = "ck-light " + s;
