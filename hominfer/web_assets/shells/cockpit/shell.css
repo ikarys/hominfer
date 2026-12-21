@@ -36,19 +36,19 @@
 .ck-metered { display: flex; align-items: center; gap: 10px; }
 .ck-meter { width: 20px; height: 60px; flex: none;
   background: linear-gradient(to top, var(--ok) 35%, oklch(from var(--warn) calc(l + .13) c 95) 55%, var(--warn) 75% 80%, var(--err) 80%);
-  mask: repeating-linear-gradient(to top, #000 0 4px, transparent 4px 6px),
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6' preserveAspectRatio='none'%3E%3Crect y='2' width='20' height='4' rx='1.5'/%3E%3C/svg%3E") 0 0 / 100% 10%,
     linear-gradient(to top, #000 calc(var(--lit) * 10%), rgb(0 0 0 / .2) 0);
   mask-composite: intersect; }
 .ck-vram { flex: 1 1 220px; max-width: 300px; }
 .ck-vtop { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
 .ck-vtop b { font: 600 15px var(--font-mono); color: var(--text); }
 .ck-vram.warn .ck-vtop span:first-child b { color: var(--warn); } .ck-vram.err .ck-vtop span:first-child b { color: var(--err); }
-/* the same meter lying down, twenty segments; its colours follow the VRAM thresholds of band.js (80 and 95 %) because a
-   loaded model normally fills most of the card. The thin strip below keeps the split by model */
+/* the same meter lying down, fifty segments; red only starts near the 95 % alert of band.js, because a loaded model
+   normally fills most of the card. The thin strip below keeps the split by model */
 .ck-vbar { height: 14px; margin-top: 6px;
-  background: linear-gradient(to right, var(--ok) 40%, oklch(from var(--warn) calc(l + .13) c 95) 62%, var(--warn) 80% 95%, var(--err) 95%);
-  mask: repeating-linear-gradient(to right, #000 0 calc(5% - 2px), transparent 0 5%),
-    linear-gradient(to right, #000 calc(var(--lit) * 5%), rgb(0 0 0 / .2) 0);
+  background: linear-gradient(to right, var(--ok) 28%, oklch(from var(--warn) calc(l + .13) c 95) 48%, var(--warn) 66% 88%, var(--err) 94%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 14' preserveAspectRatio='none'%3E%3Crect y='0' width='4' height='14' rx='1.5'/%3E%3C/svg%3E") 0 0 / 2% 100%,
+    linear-gradient(to right, #000 calc(var(--lit) * 2%), rgb(0 0 0 / .2) 0);
   mask-composite: intersect; }
 .ck-vsplit { display: flex; height: 4px; margin-top: 3px; background: var(--panel-2); }
 .ck-vsplit span + span { box-shadow: -2px 0 0 var(--panel); }
