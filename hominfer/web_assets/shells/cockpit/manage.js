@@ -6,6 +6,7 @@ import { $, esc } from "../../js/dom.js";
 import { size } from "../../js/format.js";
 import { t } from "../../js/i18n.js";
 import { state } from "../../js/state.js";
+import { favButton, saveFav } from "../../js/views/dashboard.js";
 
 let selected = null, sort = "az", sig = "";
 const off = new Set();  // unchecked filters: "engine:<id>", "kind:<kind>", "state:<running|stopped>", "source:<configured|disk>"
@@ -42,6 +43,7 @@ function modelRow({ id, m, size: sz }) {
     <i class="ck-dot ${run(id) ? phase(id) : ""}"></i><b>${esc(m.name)}</b>
     <span class="ck-tags">${tagsOf(m)}</span>
     <span class="meta flat">${sz == null ? "–" : size(sz)}</span><span class="meta flat">:${m.port}</span>
+    ${favButton(id)}
     <button type="button" class="ck-gear" data-sel="${esc(id)}" aria-label="${esc(t("ui.ck.m.select", { name: m.name }))}">⚙</button></li>`;
 }
 
@@ -138,6 +140,8 @@ export async function start() {
     const press = (attr, v) => [...document.querySelectorAll(`#libTable [${attr}]`)].find(b => b.getAttribute(attr) === v)?.click();
     if (add) return press("data-use", add);
     if (rm) return press("data-del", rm);
+    const fav = e.target.closest("[data-fav]")?.dataset.fav;
+    if (fav) return saveFav(fav).then(redraw, err => { $("#cfgMsg").textContent = err.message; });
     const row = e.target.closest("[data-can]");
     if (row) pick(row.dataset.id);
   });

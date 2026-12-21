@@ -9,7 +9,8 @@ you edit by hand for the rest.
 
 - model card: profile menu and param menus pick the start settings; **Save profile…** / **Delete
   profile** (saved in `models.json`); **Edit** opens the model form; ★ marks the favorite model of a
-  section (`settings.json`).
+  section (`settings.json`). In the cockpit layout, ★ is on each row of the Launch panel and of the
+  Models list; favorites come first in Launch.
 
 ### Models
 

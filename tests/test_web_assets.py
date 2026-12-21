@@ -88,6 +88,14 @@ def test_page_renders_with_each_theme_and_shell(shell, theme):
         assert f'id="{ident}"' in out
 
 
+@pytest.mark.parametrize("shell", web_assets.shells())
+def test_a_shell_with_its_own_home_lets_models_be_starred(shell):
+    if web_assets.view_parts(shell, "home")[0] != "shells":
+        return  # the shared dashboard has the star
+    scripts = "".join(p.read_text() for p in (config.WEB_DIR / "shells" / shell).glob("*.js"))
+    assert "favButton(" in scripts and "saveFav(" in scripts
+
+
 def test_view_override_falls_back_to_the_shared_view(web):
     (web / "shells/mine/views").mkdir(parents=True)
     (web / "shells/mine/views/home.html").write_text("")

@@ -134,6 +134,10 @@
 .ck-orow .ck-acts { margin-left: auto; }
 .ck-orow .ck-msg { flex-basis: 100%; }
 
+/* favourite star (Launch and Models rows) */
+.ck-fav { background: none; border: 0; padding: 4px 10px; font-size: 18px; line-height: 1; color: var(--faint); cursor: pointer; }
+.ck-fav[aria-pressed=true] { color: var(--warn); }
+
 /* launch */
 .ck-launch h2 { margin-bottom: 4px; }
 .ck-launch > .ck-note { margin-bottom: 8px; }
