@@ -14,7 +14,7 @@ class EngineMetrics:
     def __init__(self, registry, fetch=net.http_text):
         """fetch: (port, path) -> text or None."""
         self.registry, self.fetch = registry, fetch
-        self.cache = {}  # model id -> (time, items, sessions sample)
+        self.cache = {}  # model id -> (time, items, sessions sample, raw samples)
 
     def collect(self, mids):
         """{model id: items} for those of `mids` whose engine has metrics and answers. Never raises;
@@ -26,7 +26,10 @@ class EngineMetrics:
         stale = [mid for mid in todo if mid not in self.cache or now - self.cache[mid][0] >= TTL_S]
         if stale:
             with ThreadPoolExecutor(len(stale)) as ex:
-                for mid, read in zip(stale, ex.map(lambda mid: self._read(*todo[mid]), stale)):
+                prev = {mid: self.cache.get(mid) for mid in stale}
+                reads = ex.map(lambda mid: self._read(*todo[mid], prev[mid] and (now - prev[mid][0], prev[mid][3])),
+                               stale)
+                for mid, read in zip(stale, reads):
                     self.cache[mid] = (now, *read)
         self.cache = {mid: v for mid, v in self.cache.items() if mid in todo}
         return {mid: self.cache[mid][1] for mid in todo if self.cache[mid][1]}
@@ -35,13 +38,15 @@ class EngineMetrics:
         """{model id: {"running", "waiting", "limit"}} read by the last collect, for engines with `sessions`."""
         return {mid: c[2] for mid, c in self.cache.items() if c[2]}
 
-    def _read(self, port, spec):
+    def _read(self, port, spec, last):
+        """last: (seconds since the previous read, its samples) or None."""
         try:
             text = self.fetch(port, spec["path"])
             if not text:
-                return [], None
+                return [], None, []
             samples = metrics.parse(text)
             sessions = {k: metrics.select(samples, e) for k, e in spec.get("sessions", {}).items()} or None
-            return metrics.evaluate(spec["show"], samples, loc=loc), sessions
+            dt, prev = last or (0, [])
+            return metrics.evaluate(spec["show"], samples, loc=loc, prev=prev, dt=dt), sessions, samples
         except Exception:
-            return [], None
+            return [], None, []

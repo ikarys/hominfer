@@ -58,8 +58,17 @@ def test_evaluate_ratio_one_minus_and_division_by_zero():
                    {"label": "m", "value": pytest.approx(1 - 10 / 112), "unit": "pct"}]
 
 
+def test_evaluate_rate_needs_a_previous_read_and_skips_resets():
+    show = [{"label": "r", "rate": "x_total"}]
+    assert metrics.evaluate(show, samples()) == []
+    assert metrics.evaluate(show, samples(), prev=metrics.parse("x_total 4\n"), dt=2) == [
+        {"label": "r", "value": 3.0, "unit": "per_s"}]
+    assert metrics.evaluate(show, samples(), prev=metrics.parse("x_total 40\n"), dt=2) == []
+
+
 GOOD = {"path": "/metrics", "show": [{"label": "A", "value": 'pool{domain="host"}', "unit": "bytes"},
-                                     {"label": {"en": "B"}, "ratio": ["a", "b"], "one_minus": True}]}
+                                     {"label": {"en": "B"}, "ratio": ["a", "b"], "one_minus": True},
+                                     {"label": "C", "rate": 'a{k="v"}'}]}
 
 
 def test_engine_accepts_good_metrics():
@@ -77,6 +86,8 @@ def test_engine_accepts_good_metrics():
     {"path": "/m", "show": [{"label": "A"}]},
     {"path": "/m", "show": [{"label": "A", "value": "a", "ratio": ["a", "b"]}]},
     {"path": "/m", "show": [{"label": "A", "ratio": ["a"]}]},
+    {"path": "/m", "show": [{"label": "A", "value": "a", "rate": "a"}]},
+    {"path": "/m", "show": [{"label": "A", "rate": "a b"}]},
     {"path": "/m", "show": [{"label": "A", "value": "a b"}]},
     {"path": "/m", "show": [{"label": "A", "value": "a{k=v}"}]},
     {"path": "/m", "show": [{"label": "A", "value": "a", "unit": "kg"}]},
@@ -106,6 +117,17 @@ def test_service_evaluates_caches_and_survives_failures():
     assert svc.collect(ids) == {"m0": [{"label": "A", "value": 4, "unit": "count"}]}
     svc.collect(ids)
     assert len(calls) == 3  # cached, failures included
+
+
+def test_service_rate_uses_the_previous_read(monkeypatch):
+    clock = iter([100.0, 110.0])
+    monkeypatch.setattr("hominfer.services.engine_metrics.time.monotonic", lambda: next(clock))
+    texts = iter(["t 10\n", "t 60\n"])
+    eng = {"metrics": {"path": "/m", "show": [{"label": "R", "rate": "t"}]}}
+    reg = type("R", (), {"models": {"m": {"port": 1, "engine_id": "e"}}, "engines": {"e": eng}})()
+    svc = EngineMetrics(reg, lambda port, path: next(texts))
+    assert svc.collect(["m"]) == {}
+    assert svc.collect(["m"]) == {"m": [{"label": "R", "value": 5.0, "unit": "per_s"}]}
 
 
 

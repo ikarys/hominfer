@@ -182,7 +182,15 @@
           {"label": {"en": "KV in host RAM", "fr": "KV en RAM"},
            "value": "ninfer_context_pool_bytes{domain=\"host\",kind=\"live\"}", "unit": "bytes"},
           {"label": {"en": "Tokens per round", "fr": "Tokens par tour"},
-           "ratio": ["ninfer_generation_tokens_total", "ninfer_spec_decode_rounds_total"], "unit": "x"}
+           "ratio": ["ninfer_generation_tokens_total", "ninfer_spec_decode_rounds_total"], "unit": "x"},
+          {"label": {"en": "Requests completed", "fr": "Requêtes terminées"},
+           "value": "ninfer_requests_total{outcome=\"completed\"}"},
+          {"label": {"en": "Prompt tokens", "fr": "Tokens de prompt"}, "value": "ninfer_prompt_tokens_total"},
+          {"label": {"en": "Prompt tokens/s", "fr": "Tokens de prompt/s"}, "rate": "ninfer_prompt_tokens_total"},
+          {"label": {"en": "Generated tokens", "fr": "Tokens générés"}, "value": "ninfer_generation_tokens_total"},
+          {"label": {"en": "Generated tokens/s", "fr": "Tokens générés/s"}, "rate": "ninfer_generation_tokens_total"},
+          {"label": {"en": "Tokens from cache", "fr": "Tokens depuis le cache"},
+           "value": "ninfer_prefix_reused_tokens_total"}
         ]
       },
       "params": {

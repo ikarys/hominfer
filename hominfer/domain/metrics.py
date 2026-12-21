@@ -1,12 +1,14 @@
 """Engine metrics: parse Prometheus text exposition and evaluate the `metrics.show` items of an engine.
 
 An EXPR is `name` or `name{k="v",k2="v2"}`: it selects the samples that have at least those labels,
-and their values are summed. No sample selected -> no value.
+and their values are summed. No sample selected -> no value. A `rate` item is the increase per second of
+a counter between two reads.
 """
 import math
 import re
 
-UNITS = ("count", "bytes", "pct", "x")
+UNITS = ("count", "bytes", "pct", "x", "per_s")
+KINDS = ("value", "ratio", "rate")
 MAX_ITEMS = 16
 MAX_LABEL = 60
 _NAME = r"[a-zA-Z_:][a-zA-Z0-9_:]*"
@@ -48,7 +50,16 @@ def select(samples, expr):
     return sum(hits) if hits else None
 
 
-def _value(item, samples):
+def _rate(expr, samples, prev, dt):
+    a, b = select(samples, expr), select(prev, expr)
+    if a is None or b is None or dt <= 0 or a < b:  # first read, or the counter was reset
+        return None
+    return (a - b) / dt
+
+
+def _value(item, samples, prev, dt):
+    if "rate" in item:
+        return _rate(item["rate"], samples, prev, dt)
     if "value" in item:
         return select(samples, item["value"])
     a, b = (select(samples, e) for e in item["ratio"])
@@ -57,13 +68,15 @@ def _value(item, samples):
     return 1 - a / b if item.get("one_minus") else a / b
 
 
-def evaluate(show, samples, *, loc=str):
-    """-> [{"label", "value", "unit"}], the items with a value only. loc: label text (str or {lang: text})."""
+def evaluate(show, samples, *, loc=str, prev=(), dt=0):
+    """-> [{"label", "value", "unit"}], the items with a value only. loc: label text (str or {lang: text}).
+    prev, dt: the samples of the previous read and the seconds since, for `rate` items."""
     out = []
     for item in show:
-        v = _value(item, samples)
+        v = _value(item, samples, prev, dt)
         if v is not None:
-            out.append({"label": loc(item["label"]), "value": v, "unit": item.get("unit", "count")}
+            unit = item.get("unit", "per_s" if "rate" in item else "count")
+            out.append({"label": loc(item["label"]), "value": v, "unit": unit}
                        | ({"event": item["event"]} if "event" in item else {}))
     return out
 
@@ -78,12 +91,12 @@ def _item_ok(i):
     lab = i.get("label")
     if not (_label_ok(lab) or isinstance(lab, dict) and lab and all(_label_ok(v) for v in lab.values())):
         return False
-    if ("value" in i) == ("ratio" in i) or i.get("unit", "count") not in UNITS:
+    if sum(k in i for k in KINDS) != 1 or i.get("unit", "count") not in UNITS:
         return False
     if "event" in i and not (isinstance(i["event"], str) and EVENT_TAG.fullmatch(i["event"])):
         return False
-    if "value" in i:
-        exprs = [i["value"]]
+    if "ratio" not in i:
+        exprs = [i.get("value", i.get("rate"))]
     else:
         exprs = i["ratio"]
         if not (isinstance(exprs, list) and len(exprs) == 2):
