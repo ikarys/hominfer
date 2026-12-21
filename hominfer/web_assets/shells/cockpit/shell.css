@@ -24,36 +24,45 @@
 .ck-light.warn { background: var(--warn); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 25%, transparent); }
 .ck-light.alarm { background: var(--err); box-shadow: 0 0 0 4px color-mix(in srgb, var(--err) 28%, transparent); }
 .ck .conn { margin: 0; color: var(--err); font-weight: 600; }
-.ck-machine { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-end; min-width: 0; }
+.ck-machine { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: stretch; min-width: 0; }
 .ck-stat { min-width: 0; }
 .ck-stat .ck-v { font: 600 var(--ck-mid) / 1 var(--font-mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ck-stat.ck-hero .ck-v { font-size: var(--ck-big); color: var(--accent); }
-.ck-stat .ck-v small, .ck-kpi .ck-v small { font-size: .45em; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
-.ck-stat .ck-k { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-.ck-stat.warn .ck-v { color: var(--warn); } .ck-stat.err .ck-v { color: var(--err); }
-/* level meter: ten segments, the maximum on top, coloured by height (red over 80 %, as RED_AT in band.js); the ones
+.ck-stat.ck-hero .ck-v { font-size: 32px; color: var(--accent); }
+.ck-stat .ck-v small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.ck-stat .ck-k { font-size: 13px; line-height: 1; color: var(--muted); white-space: nowrap; }
+/* level meter: ten segments, the maximum on top, coloured by height (red over 80 %); the ones
    above the reading stay faintly visible, so the height reads without colour */
-.ck-metered { display: flex; align-items: center; gap: 10px; }
+.ck-metered { display: flex; gap: 8px;
+  --scale: var(--ok) 35%, oklch(from var(--warn) calc(l + .13) c 95) 55%, var(--warn) 75% 80%, var(--err) 80%; }
+.ck-read, .ck-hero { display: flex; flex-direction: column; justify-content: space-between; }
+.ck-max { font: 500 12px/1 var(--font-mono); color: var(--muted); }
+.ck-max::before { content: "– "; }
+/* the number shows the meter's own gradient, enlarged 100 times and moved to the highest lit segment: one flat colour */
+.ck-metered .ck-v, .ck-vtop span:first-child b { color: transparent; background-clip: text; }
+.ck-metered .ck-v { background-image: linear-gradient(to top, var(--scale)); background-size: 100% 10000%;
+  background-position: 0 calc(100% - (max(var(--lit), 1) - .5) * 10%); }
 .ck-meter { width: 20px; height: 60px; flex: none;
-  background: linear-gradient(to top, var(--ok) 35%, oklch(from var(--warn) calc(l + .13) c 95) 55%, var(--warn) 75% 80%, var(--err) 80%);
+  background: linear-gradient(to top, var(--scale));
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6' preserveAspectRatio='none'%3E%3Crect y='2' width='20' height='4' rx='1.5'/%3E%3C/svg%3E") 0 0 / 100% 10%,
     linear-gradient(to top, #000 calc(var(--lit) * 10%), rgb(0 0 0 / .2) 0);
   mask-composite: intersect; }
-.ck-vram { flex: 1 1 220px; max-width: 300px; }
-.ck-vtop { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
-.ck-vtop b { font: 600 15px var(--font-mono); color: var(--text); }
-.ck-vram.warn .ck-vtop span:first-child b { color: var(--warn); } .ck-vram.err .ck-vtop span:first-child b { color: var(--err); }
+.ck-vram { flex: 1 1 220px; max-width: 300px;
+  --scale: var(--ok) 28%, oklch(from var(--warn) calc(l + .13) c 95) 48%, var(--warn) 68%, var(--err) 92%; }
+.ck-vtop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; line-height: 1; color: var(--muted); }
+.ck-vtop b { font: 600 15px/1 var(--font-mono); color: var(--text); }
+.ck-vtop span:first-child b { background-image: linear-gradient(to right, var(--scale)); background-size: 10000% 100%;
+  background-position: calc((max(var(--lit), 1) - .5) * 2%) 0; }
 /* the same meter lying down, fifty segments; full red comes later (92 %) than on the others, because a loaded model
    normally fills most of the card. The thin strip below keeps the split by model */
-.ck-vbar { height: 14px; margin-top: 6px;
-  background: linear-gradient(to right, var(--ok) 28%, oklch(from var(--warn) calc(l + .13) c 95) 48%, var(--warn) 68%, var(--err) 92%);
+.ck-vbar { height: 14px; margin-top: 7px;
+  background: linear-gradient(to right, var(--scale));
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 14' preserveAspectRatio='none'%3E%3Crect y='0' width='4' height='14' rx='1.5'/%3E%3C/svg%3E") 0 0 / 2% 100%,
     linear-gradient(to right, #000 calc(var(--lit) * 2%), rgb(0 0 0 / .2) 0);
   mask-composite: intersect; }
 .ck-vsplit { display: flex; height: 4px; margin-top: 3px; background: var(--panel-2); }
 .ck-vsplit span + span { box-shadow: -2px 0 0 var(--panel); }
-.ck-vlegend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; font: 13px var(--font-mono); color: var(--muted); }
-.ck-vlegend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-vlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 13px; line-height: 1; color: var(--muted); }
+.ck-vlegend b { color: var(--text); font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-vlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .nav { display: flex; gap: 4px; }
 .nav a { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none;
