@@ -9,6 +9,7 @@ import re
 
 UNITS = ("count", "bytes", "pct", "x", "per_s")
 KINDS = ("value", "ratio", "rate")
+USAGE = ("requests", "prompt", "generated", "cached")  # counters kept in the usage history
 MAX_ITEMS = 16
 MAX_LABEL = 60
 _NAME = r"[a-zA-Z_:][a-zA-Z0-9_:]*"
@@ -107,3 +108,9 @@ def _item_ok(i):
 def valid_show(show):
     """True when `metrics.show` is well formed (see docs/configuration.md)."""
     return isinstance(show, list) and 0 < len(show) <= MAX_ITEMS and all(_item_ok(i) for i in show)
+
+
+def valid_usage(spec):
+    """True when `metrics.usage` maps some of USAGE to an EXPR (see docs/configuration.md)."""
+    return (isinstance(spec, dict) and bool(spec) and set(spec) <= set(USAGE)
+            and all(isinstance(e, str) and EXPR.fullmatch(e) for e in spec.values()))

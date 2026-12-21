@@ -75,6 +75,7 @@ def validate(eid, e):
         need(isinstance(m, dict) and str(m.get("path", "")).startswith("/") and metrics.valid_show(m.get("show")),
              "cfg.metrics", max=metrics.MAX_ITEMS, units=", ".join(metrics.UNITS))
         need("sessions" not in m or sessions.valid_spec(m["sessions"]), "cfg.metrics_sessions")
+        need("usage" not in m or metrics.valid_usage(m["usage"]), "cfg.metrics_usage", keys=", ".join(metrics.USAGE))
     params = e.get("params", {})
     need(isinstance(params, dict) and all(WORD.fullmatch(k) for k in params), "cfg.params_keys")
     need(e.get("device_param") in (None, *params), "cfg.device_param")

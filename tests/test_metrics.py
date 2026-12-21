@@ -73,6 +73,8 @@ GOOD = {"path": "/metrics", "show": [{"label": "A", "value": 'pool{domain="host"
 
 def test_engine_accepts_good_metrics():
     assert make_engine(metrics=GOOD)["metrics"] == GOOD
+    good = GOOD | {"usage": {"requests": 'r{outcome="completed"}', "prompt": "p"}}
+    assert make_engine(metrics=good)["metrics"] == good
 
 
 @pytest.mark.parametrize("bad", [
@@ -92,6 +94,9 @@ def test_engine_accepts_good_metrics():
     {"path": "/m", "show": [{"label": "A", "value": "a{k=v}"}]},
     {"path": "/m", "show": [{"label": "A", "value": "a", "unit": "kg"}]},
     GOOD | {"sessions": {"waiting": "w"}},
+    GOOD | {"usage": {}},
+    GOOD | {"usage": {"tokens": "a"}},
+    GOOD | {"usage": {"prompt": "a b"}},
     "nope",
 ])
 def test_engine_rejects_bad_metrics(bad):
@@ -138,3 +143,11 @@ def test_engine_metrics_reads_sessions_gauges():
     svc = EngineMetrics(reg, lambda port, path: "a 1\nrun 2\nlim 4\n")
     svc.collect(["m"])
     assert svc.samples() == {"m": {"running": 2, "limit": 4}}
+
+
+def test_engine_metrics_reads_usage_counters():
+    eng = {"metrics": {"path": "/m", "show": [{"label": "A", "value": "a"}], "usage": {"prompt": "p", "cached": "c"}}}
+    reg = type("R", (), {"models": {"m": {"port": 1, "engine_id": "e"}}, "engines": {"e": eng}})()
+    svc = EngineMetrics(reg, lambda port, path: "a 1\np 30\n")
+    svc.collect(["m"])
+    assert svc.samples() == {"m": {"prompt": 30, "cached": None}}

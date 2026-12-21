@@ -35,7 +35,8 @@ class EngineMetrics:
         return {mid: self.cache[mid][1] for mid in todo if self.cache[mid][1]}
 
     def samples(self):
-        """{model id: {"running", "waiting", "limit"}} read by the last collect, for engines with `sessions`."""
+        """{model id: {"running", "waiting", "limit", usage counters...}} read by the last collect, for
+        engines with `sessions` or `usage`."""
         return {mid: c[2] for mid, c in self.cache.items() if c[2]}
 
     def _read(self, port, spec, last):
@@ -45,7 +46,8 @@ class EngineMetrics:
             if not text:
                 return [], None, []
             samples = metrics.parse(text)
-            sessions = {k: metrics.select(samples, e) for k, e in spec.get("sessions", {}).items()} or None
+            gauges = spec.get("sessions", {}) | spec.get("usage", {})
+            sessions = {k: metrics.select(samples, e) for k, e in gauges.items()} or None
             dt, prev = last or (0, [])
             return metrics.evaluate(spec["show"], samples, loc=loc, prev=prev, dt=dt), sessions, samples
         except Exception:

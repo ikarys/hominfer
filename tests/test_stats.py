@@ -72,6 +72,10 @@ def test_index_skips_bad_items_and_fills_defaults():
         "peak": None,
         "peak_waiting": None,
         "limit": None,
+        "requests": 0,
+        "prompt": 0,
+        "generated": 0,
+        "cached": 0,
     }
     assert rows[st.key(1, "f")]["up"] == 7.0
     assert rows[st.key(1, "f")]["busy"] == {"1": 2.5}
@@ -158,4 +162,31 @@ def test_aggregate_hours_sums_and_takes_max_peak():
     st.credit(rows, 1000, 10, "m1", "e", {"running": 1.0})
     st.credit(rows, 1000, 20, "m2", "e", {"running": 3.0})
     agg = st.aggregate(rows, 0, 3600)
-    assert agg["hours"] == [[0, 3, 30, 30]]
+    assert agg["hours"] == [{"hour": 0, "busy": 30, "up": 30, "requests": 0, "prompt": 0, "generated": 0, "cached": 0}]
+
+
+def test_increase_counts_gains_and_resets():
+    assert st.increase(None, {"prompt": 5}) == {}
+    assert st.increase({"prompt": 5, "generated": 9}, {"prompt": 8, "generated": 3, "running": 1}) == {
+        "prompt": 3, "generated": 3}
+
+
+def test_credit_and_summary_sum_usage():
+    rows = {}
+    st.credit(rows, 1000, 10, "m", "e", None, {"requests": 2, "prompt": 100})
+    st.credit(rows, 5000, 10, "m", "e", None, {"requests": 1, "generated": 40})
+    total = st.aggregate(rows, 0, 9000)["total"]
+    assert (total["requests"], total["prompt"], total["generated"], total["cached"]) == (3, 100, 40, 0)
+
+
+def test_busy_generating_counts_only_hours_with_generated_tokens():
+    rows = {}
+    st.credit(rows, 1000, 10, "m", "e", {"running": 1.0}, {"generated": 50})
+    st.credit(rows, 5000, 30, "m", "e", {"running": 1.0})
+    total = st.aggregate(rows, 0, 9000)["total"]
+    assert (total["busy"], total["busy_generating"]) == (40, 10)
+
+
+def test_index_reads_old_rows_without_usage():
+    rows = st.index([{"hour": 0, "model": "m", "engine": "e", "up": 1}])
+    assert rows[st.key(0, "m")]["prompt"] == 0
