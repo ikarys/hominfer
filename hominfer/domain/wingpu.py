@@ -25,3 +25,9 @@ def aggregate(data):
         by_name[name] = by_name.get(name, 0) + b
     big = sorted(((n, b) for n, b in by_name.items() if b >= MIN_BYTES), key=lambda x: -x[1])[:TOP]
     return [{"name": tr("ui.sys.wsl_models") if n == WSL_PROCESS else n, "bytes": b} for n, b in big]
+
+
+def plausible(procs, total_mib):
+    """Drop the processes said to hold more than the whole card: a broken counter (seen with the
+    NVIDIA overlay, growing past 200 GB on a 32 GB card), not memory anyone can free."""
+    return [p for p in procs if p["bytes"] <= total_mib * 2**20]

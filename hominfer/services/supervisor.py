@@ -17,6 +17,7 @@ from ..domain import engine as engine_rules
 from ..domain import events as event_rules
 from ..domain import restart as restart_rules
 from ..domain import sessions as session_rules
+from ..domain import wingpu as wingpu_rules
 from ..domain.model import clean_options
 from ..domain.status import baseline_ok, model_state, model_vram, on_gpu_for
 from ..errors import LaunchError, NoVram
@@ -133,6 +134,8 @@ class Supervisor:
         ram = {"used_mib": round((vm.total - vm.available) / 2**20), "total_mib": round(vm.total / 2**20)}
         self.last_gpu = gpu
         win = self.win_gpu() if self.win_gpu else None
+        if win and gpu:
+            win = wingpu_rules.plausible(win, gpu["total"])
         prev = self.snapshot
         self.snapshot = {
             "ready": True, "time": time.time(), "lan_ip": self.ip,
