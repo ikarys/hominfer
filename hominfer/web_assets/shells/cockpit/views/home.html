@@ -1,23 +1,14 @@
   <div class="home ck-home">
-    <aside class="ck-models" aria-labelledby="ckModelsTitle">
-      <div class="ck-head"><h3 id="ckModelsTitle">{{t:ui.ck.models}}</h3><a class="btn" href="/models">{{t:ui.nav.models}}</a></div>
-      <ul class="ck-list" id="ckModels"></ul>
-    </aside>
-    <section class="ck-detail" aria-label="{{t:ui.ck.detail}}">
-      <div class="ck-detail-body"><div class="cards" id="cards"></div></div>
-      <div class="ck-bar" id="ckBar">
-        <button type="button" class="primary" data-bar="start">{{t:ui.card.start}}</button>
-        <button type="button" class="danger" data-bar="stop">{{t:ui.card.stop}}</button>
-      </div>
-    </section>
-    <section class="ck-log" aria-labelledby="ckProcTitle">
-      <div class="ck-proc">
-        <div class="ck-head"><h3 id="ckProcTitle"></h3></div>
-        <ul class="ev-list ck-plog" id="ckProcLog" tabindex="0" aria-labelledby="ckProcTitle"></ul>
-      </div>
-      <div class="ck-evs">
-        <div class="ck-head">
-          <h3 id="ckLogTitle">{{t:ui.events.title}}</h3>
+    <section class="ck-live" id="ckLive" aria-label="{{t:ui.ck.running}}"></section>
+    <aside class="ck-side">
+      <section class="ck-panel ck-launch" aria-labelledby="ckLaunchTitle">
+        <h2 id="ckLaunchTitle">{{t:ui.ck.launch}}</h2>
+        <p class="ck-note" id="ckLaunchNote"></p>
+        <div id="ckLaunch"></div>
+      </section>
+      <section class="ck-panel ck-events" aria-labelledby="ckLogTitle">
+        <div class="ck-evhead">
+          <h2 id="ckLogTitle">{{t:ui.events.title}}</h2>
           <div class="ck-filters" id="ckFilters" role="group" aria-label="{{t:ui.ck.filter}}">
             <button type="button" data-level="" aria-pressed="true">{{t:ui.ck.all}}</button>
             <button type="button" data-level="run" aria-pressed="false">{{t:ui.ev.level.run}}</button>
@@ -27,6 +18,22 @@
         </div>
         <div class="win-gpu" id="winGpu" hidden></div>
         <ol class="ev-list" id="ckEvents"></ol>
+      </section>
+    </aside>
+    <details class="ck-logbar" id="ckLogbar">
+      <summary><b>{{t:ui.ck.engine_log}}</b><span id="ckLogName"></span><span class="ck-last" id="ckLast"></span><span class="ck-toggle"></span></summary>
+      <div class="ck-logbody">
+        <label class="ck-logpick">{{t:ui.ck.log_of}} <select id="ckLogPick"></select></label>
+        <ul class="ev-list ck-plog" id="ckProcLog" tabindex="0" aria-label="{{t:ui.ck.engine_log}}"></ul>
       </div>
-    </section>
+    </details>
+    <div class="ck-scrim" id="ckScrim"></div>
+    <aside class="ck-drawer" id="ckDrawer" aria-labelledby="ckDName" aria-hidden="true">
+      <header class="ck-dhead">
+        <div><h2 id="ckDName"></h2><div class="ck-note" id="ckDMeta"></div></div>
+        <button type="button" class="ck-x" id="ckDClose" aria-label="{{t:ui.ck.m.close}}">×</button>
+      </header>
+      <div class="ck-dbody" id="ckDBody"></div>
+      <footer class="ck-dfoot" id="ckDFoot"></footer>
+    </aside>
   </div>
