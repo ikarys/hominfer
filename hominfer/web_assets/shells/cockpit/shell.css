@@ -65,6 +65,7 @@
   border-radius: var(--radius-sm); color: var(--muted); border: 1px solid var(--line); }
 .ck-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .ck-pill.ready { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.ck-pill.ready::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 30%, transparent), 0 0 8px var(--ok); }
 .ck-pill.starting, .ck-pill.stopping { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
 .ck-pill.starting::before, .ck-pill.stopping::before { animation: pulse 1.2s infinite; }
 .ck-pill.error { color: var(--err); border-color: color-mix(in srgb, var(--err) 50%, transparent); }
