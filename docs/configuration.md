@@ -106,6 +106,8 @@ shown from the second read, and left out when the counter goes down).
 having at least those labels are summed. An item without a match (or dividing by zero) is left out.
 `unit`: `count` (default), `bytes`, `pct` (a ratio shown as a percentage), `x` (2 decimals and `×`) or
 `per_s` (1 decimal and `/s`, the default of `rate`).
+`help` (optional, text or `{"en": ..., "fr": ...}`, up to 400 characters): what the number means, shown by
+the "i" next to it.
 `event` (optional): `"preemptions"` marks a counter whose increase is logged in the event log.
 The launcher reads the endpoint for ready models only, at most every 5 seconds.
 

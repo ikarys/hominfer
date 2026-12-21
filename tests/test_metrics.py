@@ -58,6 +58,12 @@ def test_evaluate_ratio_one_minus_and_division_by_zero():
                    {"label": "m", "value": pytest.approx(1 - 10 / 112), "unit": "pct"}]
 
 
+def test_evaluate_passes_the_help_text_in_the_ui_language():
+    show = [{"label": "a", "help": {"en": "why", "fr": "pourquoi"}, "value": "x_total"}]
+    assert metrics.evaluate(show, samples(), loc=lambda x: x["fr"] if isinstance(x, dict) else x) == [
+        {"label": "a", "value": 10, "unit": "count", "help": "pourquoi"}]
+
+
 def test_evaluate_rate_needs_a_previous_read_and_skips_resets():
     show = [{"label": "r", "rate": "x_total"}]
     assert metrics.evaluate(show, samples()) == []
@@ -68,7 +74,7 @@ def test_evaluate_rate_needs_a_previous_read_and_skips_resets():
 
 GOOD = {"path": "/metrics", "show": [{"label": "A", "value": 'pool{domain="host"}', "unit": "bytes"},
                                      {"label": {"en": "B"}, "ratio": ["a", "b"], "one_minus": True},
-                                     {"label": "C", "rate": 'a{k="v"}'}]}
+                                     {"label": "C", "help": {"en": "c" * 400}, "rate": 'a{k="v"}'}]}
 
 
 def test_engine_accepts_good_metrics():
@@ -85,6 +91,9 @@ def test_engine_accepts_good_metrics():
     {"path": "/m", "show": [{"label": "A", "value": "a"}] * 17},
     {"path": "/m", "show": [{"label": "A" * 61, "value": "a"}]},
     {"path": "/m", "show": [{"value": "a"}]},
+    {"path": "/m", "show": [{"label": {}, "value": "a"}]},
+    {"path": "/m", "show": [{"label": "A", "help": "h" * 401, "value": "a"}]},
+    {"path": "/m", "show": [{"label": "A", "help": {"en": 1}, "value": "a"}]},
     {"path": "/m", "show": [{"label": "A"}]},
     {"path": "/m", "show": [{"label": "A", "value": "a", "ratio": ["a", "b"]}]},
     {"path": "/m", "show": [{"label": "A", "ratio": ["a"]}]},
