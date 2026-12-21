@@ -31,16 +31,14 @@
 .ck-stat .ck-v small, .ck-kpi .ck-v small { font-size: .45em; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
 .ck-stat .ck-k { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .ck-stat.warn .ck-v { color: var(--warn); } .ck-stat.err .ck-v { color: var(--err); }
-/* half dial: one lit arc whose colour follows the reading (band.js); its length and the tick at the alert threshold
-   say the same without colour */
-.ck-dial { text-align: center; }
-.ck-gauge { position: relative; width: 108px; height: 58px; margin: 0 auto; }
-.ck-gauge svg { display: block; width: 100%; height: 100%; fill: none; stroke-width: 8; stroke-linecap: round; }
-.ck-gauge .track { stroke: color-mix(in srgb, var(--text) 14%, transparent); }
-.ck-gauge .tick { stroke: var(--text); stroke-linecap: butt; }
-.ck-gauge .ck-v { position: absolute; inset: auto 0 2px; font-size: 23px; }
-.ck-gauge .ck-v small { font-size: 12px; margin-left: 2px; }
-.ck-dial .ck-k { margin-top: 4px; }
+/* level meter: ten segments, the maximum on top, coloured by height (red over 80 %, as RED_AT in band.js); the ones
+   above the reading stay faintly visible, so the height reads without colour */
+.ck-metered { display: flex; align-items: center; gap: 10px; }
+.ck-meter { width: 20px; height: 60px; flex: none;
+  background: linear-gradient(to top, var(--ok) 35%, oklch(from var(--warn) calc(l + .13) c 95) 55%, var(--warn) 75% 80%, var(--err) 80%);
+  mask: repeating-linear-gradient(to top, #000 0 4px, transparent 4px 6px),
+    linear-gradient(to top, #000 calc(var(--lit) * 10%), rgb(0 0 0 / .2) 0);
+  mask-composite: intersect; }
 .ck-vram { flex: 1 1 220px; max-width: 640px; }
 .ck-vtop { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
 .ck-vtop b { font: 600 15px var(--font-mono); color: var(--text); }
