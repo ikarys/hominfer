@@ -17,6 +17,7 @@ _PAIR = re.compile(r'\s*(\w+)\s*=\s*"((?:[^"\\]|\\.)*)"\s*(?:,|$)')
 # a label value is quoted: braces and commas inside it do not end the label set
 _LINE = re.compile(rf'({_NAME})(?:\{{((?:[^"}}]|"(?:[^"\\]|\\.)*")*)\}})?\s+(\S+)')
 EXPR = re.compile(rf'{_NAME}(?:\{{\s*\w+="[^"\\]*"\s*(?:,\s*\w+="[^"\\]*"\s*)*\}})?')
+FIELD = re.compile(r"\w+(?:\.\w+)*")  # dotted path in a JSON object, a number picks a list item
 EVENT_TAG = re.compile(r"\w{1,32}")
 _ESC = re.compile(r"\\(.)")
 
@@ -49,6 +50,24 @@ def select(samples, expr):
     want = _labels(rest.rstrip("}"))
     hits = [v for n, lab, v in samples if n == name and all(lab.get(k) == x for k, x in want.items())]
     return sum(hits) if hits else None
+
+
+def _field(obj, path):
+    for k in path.split("."):
+        try:
+            obj = obj[int(k)] if isinstance(obj, list) else obj[k]
+        except (KeyError, IndexError, ValueError, TypeError):
+            return None
+    return obj
+
+
+def in_flight(slots, spec):
+    """Tokens generated so far by the unfinished requests: the sum of `generated` over the busy slots.
+    A slot without the field (it never ran a request) counts for nothing."""
+    if not isinstance(slots, list):
+        raise ValueError("not a list of slots")
+    counts = [_field(s, spec["generated"]) for s in slots if _field(s, spec["busy"]) is True]
+    return sum(n for n in counts if isinstance(n, (int, float)))
 
 
 def _rate(expr, samples, prev, dt):
@@ -114,3 +133,11 @@ def valid_usage(spec):
     """True when `metrics.usage` maps some of USAGE to an EXPR (see docs/configuration.md)."""
     return (isinstance(spec, dict) and bool(spec) and set(spec) <= set(USAGE)
             and all(isinstance(e, str) and EXPR.fullmatch(e) for e in spec.values()))
+
+
+def valid_in_flight(spec, usage):
+    """True when `metrics.in_flight` names a path and its fields, next to a `generated` usage counter."""
+    return (isinstance(spec, dict) and set(spec) == {"path", "busy", "generated"}
+            and all(isinstance(v, str) for v in spec.values()) and spec["path"].startswith("/")
+            and all(FIELD.fullmatch(spec[k]) for k in ("busy", "generated"))
+            and isinstance(usage, dict) and "generated" in usage)

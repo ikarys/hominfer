@@ -1,5 +1,6 @@
 """Live series of the ready models (GET /api/live): their usage counters read every second, turned into
 per-second rates kept for 15 minutes in memory, so a page opened late still gets the recent past."""
+import json
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -27,14 +28,18 @@ class LiveSeries:
                 out[mid] = (models[mid]["port"], spec)
         return out
 
-    def _read(self, port, spec):
+    def _read(self, port, spec, prev):
         try:
             text = self.fetch(port, spec["path"])
             if not text:
                 return None
             samples = metrics.parse(text)
             exprs = spec["usage"] | {k: v for k, v in spec.get("sessions", {}).items() if k in ("running", "waiting", "limit")}
-            return {k: metrics.select(samples, e) for k, e in exprs.items()}
+            cur = {k: metrics.select(samples, e) for k, e in exprs.items()}
+            if "in_flight" in spec:  # read after the counters: a request ending in between is missed, not counted twice
+                slots = json.loads(self.fetch(port, spec["in_flight"]["path"]))
+                cur = rules.add_in_flight(prev, cur, metrics.in_flight(slots, spec["in_flight"]))
+            return cur
         except Exception:
             return None
 
@@ -47,7 +52,7 @@ class LiveSeries:
         if not todo:
             return
         with ThreadPoolExecutor(len(todo)) as ex:
-            reads = dict(zip(todo, ex.map(lambda mid: self._read(*todo[mid]), todo)))
+            reads = dict(zip(todo, ex.map(lambda mid: self._read(*todo[mid], self.last.get(mid, (0, None))[1]), todo)))
         now = self.clock()
         for mid, cur in reads.items():
             if cur is None:
