@@ -87,7 +87,6 @@ function kpis(id, s) {
   }
   const last = pts.at(-1), shares = cacheShares(pts);
   return kpi(fmtK(last[1]), "tok/s", t("ui.ck.k_gen"), t("ui.ck.avg_1min", { v: fmtK(avg(pts, 1, 60)) }), "ck-gen")
-    + kpi(fmtK(last[2]), "tok/s", t("ui.ck.k_prompt"), t("ui.ck.avg_1min", { v: fmtK(avg(pts, 2, 60)) }))
     + kpi(shares.at(-1) == null ? "–" : String(Math.round(shares.at(-1))), "%", t("ui.ck.k_cache"), t("ui.ck.over_1min", { v: pct(cacheOver(pts, 60)) }), "ck-cache")
     + (tot.running != null ? kpi(String(Math.round(tot.running)), tot.limit != null ? "/ " + Math.round(tot.limit) : "", t("ui.ck.k_sessions"),
       tot.waiting != null ? t("ui.ck.queue", { n: Math.round(tot.waiting) }) : null) : "")
