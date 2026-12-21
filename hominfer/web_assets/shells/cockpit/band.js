@@ -8,6 +8,7 @@ import { vramSegments } from "../../js/views/dashboard.js";
 
 const RECENT_S = 600;  // an alarm event counts for ten minutes
 const POWER_MAX_W = 600;  // scale of the power reading when the card reports no limit
+const TEMP_MAX_C = 100;  // end of the temperature gauge: nvidia-smi reports no absolute limit
 
 // ok / warn / err from a value and its two thresholds (exceeded, not just reached)
 const level = (v, warn, err) => v > err ? "err" : v > warn ? "warn" : "ok";
@@ -22,8 +23,13 @@ export function globalState(st) {
   return g && (win > g.total || g.used / g.total > 0.9) ? "warn" : "ok";
 }
 
-const stat = (value, unit, label, lvl = "ok", cls = "") =>
-  `<div class="ck-stat ${cls} ${lvl}"><div class="ck-v">${esc(value)}<small>${esc(unit)}</small></div>`
+// a reading with a known maximum: its level plus a bar filled to pct, with a notch where the warning starts
+const gauge = (value, unit, label, pct, warn, err, cls = "") =>
+  stat(value, unit, label, level(pct, warn, err), cls,
+    `<div class="ck-gauge" style="--fill:${Math.min(100, Math.max(0, pct))}%;--warn-at:${warn}%;--err-at:${err}%"></div>`);
+
+const stat = (value, unit, label, lvl = "ok", cls = "", bar = "") =>
+  `<div class="ck-stat ${cls} ${lvl}"><div class="ck-v">${esc(value)}<small>${esc(unit)}</small></div>${bar}`
   + `<div class="ck-k">${esc(label)}</div></div>`;
 
 function vram(st) {
@@ -47,17 +53,17 @@ export function updateBand(st) {
     const name = g.name.replace("NVIDIA GeForce ", "").replace(" Graphics", "");
     parts.push(stat(g.util != null ? String(Math.round(g.util)) : "–", "%", t("ui.ck.gpu_busy", { name }), "ok", "ck-hero"));
     parts.push(vram(st));
-    if (g.temp != null) parts.push(stat(String(Math.round(g.temp)), "°C", t("ui.ck.gpu_temp"), level(g.temp, 79, 94)));
+    if (g.temp != null) parts.push(gauge(String(Math.round(g.temp)), "°C", t("ui.ck.gpu_temp"), g.temp / TEMP_MAX_C * 100, 79, 94));
     if (g.power != null) {
       const max = g.power_max || POWER_MAX_W;
-      parts.push(stat(String(Math.round(g.power)), "W", t("ui.ck.power_of", { max: Math.round(max) }), level(g.power / max * 100, 85, 98)));
+      parts.push(gauge(String(Math.round(g.power)), "W", t("ui.ck.power_of", { max: Math.round(max) }), g.power / max * 100, 85, 98));
     }
   } else {
     parts.push(`<div class="ck-stat"><div class="ck-k">${esc(t("ui.sys.no_gpu"))}</div></div>`);
   }
-  parts.push(stat(decimal(ram.used_mib / 1024), "GB", t("ui.ck.ram_of", { total: gb(ram.total_mib) }),
-    level(ram.used_mib / ram.total_mib * 100, 80, 95), "ck-opt"));
-  parts.push(stat(String(cpu), "%", t("ui.ck.cpu_of", { n: st.cpu.count }), level(cpu, 80, 95), "ck-opt"));
+  parts.push(gauge(decimal(ram.used_mib / 1024), "GB", t("ui.ck.ram_of", { total: gb(ram.total_mib) }),
+    ram.used_mib / ram.total_mib * 100, 80, 95, "ck-opt"));
+  parts.push(gauge(String(cpu), "%", t("ui.ck.cpu_of", { n: st.cpu.count }), cpu, 80, 95, "ck-opt"));
   $("#ckMachine").innerHTML = parts.join("");
   const s = globalState(st);
   $("#ckLight").className = "ck-light " + s;
