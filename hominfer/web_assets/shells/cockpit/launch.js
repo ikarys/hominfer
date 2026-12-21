@@ -7,7 +7,7 @@ import { emit } from "../../js/events.js";
 import { gb } from "../../js/format.js";
 import { t } from "../../js/i18n.js";
 import { state } from "../../js/state.js";
-import { favFirst } from "../../js/views/dashboard.js";
+import { favButton, favFirst, saveFav } from "../../js/views/dashboard.js";
 import { profileOf } from "./live.js";
 
 const chosen = {};   // model id -> option values picked in the launcher or the drawer
@@ -47,7 +47,7 @@ function row(id, st) {
   const prof = profileOf(m, opts);
   const go = v.swap ? t("ui.ck.swap") : t("ui.card.start");
   return `<div class="ck-lrow" data-launch="${esc(id)}">
-    <div><div class="ck-lname">${esc(m.name)}</div><div class="ck-note">${esc(m.engine)} · ${esc(state.kinds[m.kind] || m.kind)} · :${esc(m.port)}</div></div>
+    <div><div class="ck-lname">${esc(m.name)}${favButton(id)}</div><div class="ck-note">${esc(m.engine)} · ${esc(state.kinds[m.kind] || m.kind)} · :${esc(m.port)}</div></div>
     <button type="button" class="${v.swap ? "" : "primary"} ck-go" data-go="${esc(id)}"${busy[id] ? " disabled" : ""}>${esc(busy[id] || go)}</button>
     ${names.length || m.options.length ? `<div class="ck-prof">
       ${names.length ? `<select data-prof="${esc(id)}" aria-label="${esc(t("ui.ck.profile_of", { name: m.name }))}">${
@@ -191,6 +191,13 @@ async function saveProfile(id, del) {
   } catch (err) { showMsg(id, err.message); }
 }
 
+async function toggleFav(id) {
+  try {
+    await saveFav(id);
+    renderLaunch(state.last);
+  } catch (err) { showMsg(id, err.message); }
+}
+
 export function bindLaunch() {
   $("#ckLaunch").addEventListener("change", e => {
     const id = e.target.dataset.prof;
@@ -205,6 +212,8 @@ export function bindLaunch() {
     if (go) launch(go, "launch");
     const adj = e.target.closest("[data-adjust]")?.dataset.adjust;
     if (adj) openDrawer(adj, "launch");
+    const fav = e.target.closest("[data-fav]")?.dataset.fav;
+    if (fav) toggleFav(fav);
   });
   $("#ckDBody").addEventListener("change", e => {
     const { id } = drawer, m = state.models[id];

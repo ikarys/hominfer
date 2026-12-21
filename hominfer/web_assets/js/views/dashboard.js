@@ -20,6 +20,12 @@ export async function saveFav(id) {
   settings.favorites = favorites;
 }
 
+// star of one model, for the shells that list models in rows
+export function favButton(id) {
+  const label = esc(t(isFav(id) ? "ui.card.unfav" : "ui.card.fav"));
+  return `<button type="button" class="ck-fav" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" title="${label}" aria-label="${label}">★</button>`;
+}
+
 export function buildCards(show) {
   const byKind = {};
   for (const [id, m] of Object.entries(state.models)) (byKind[m.kind ??= id] ??= []).push(id);
