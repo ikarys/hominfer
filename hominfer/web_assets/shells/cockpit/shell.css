@@ -258,7 +258,8 @@ body.ck-adjust .ck-scrim { opacity: 1; pointer-events: auto; }
   .ck-band { grid-template-columns: 1fr auto; }
   .ck-machine { grid-column: 1 / -1; grid-row: 2; }
   .ck-home { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; overflow: auto; }
-  .ck-live, .ck-side { overflow: visible; padding-bottom: 0; }
+  /* min-height back to auto: in one scrolling column the rows must take their content height, not share 100vh */
+  .ck-live, .ck-side { overflow: visible; padding-bottom: 0; min-height: auto; }
   .ck-logbar { position: sticky; bottom: 0; }
 }
 @media (max-width: 900px) {
