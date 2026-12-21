@@ -41,7 +41,8 @@ function vram(st) {
   const lvl = level(g.used / g.total * 100, 80, 95);
   return `<div class="ck-stat ck-vram ${lvl}">
     <div class="ck-vtop"><span>VRAM <b>${esc(decimal(g.used / 1024))}</b> / ${esc(gb(g.total))}</span><span>${esc(t("ui.ck.free"))} <b>${esc(gb(g.total - g.used))}</b></span></div>
-    <div class="ck-vbar" role="img" aria-label="${esc(segs.map(([n, v]) => `${n} ${gb(v)}`).join(", "))}">${
+    <div class="ck-vbar" style="--lit:${Math.min(20, Math.ceil(g.used / g.total * 20))}"></div>
+    <div class="ck-vsplit" role="img" aria-label="${esc(segs.map(([n, v]) => `${n} ${gb(v)}`).join(", "))}">${
       segs.map(([, v, c]) => `<span style="width:${v / g.total * 100}%;background:${c}"></span>`).join("")}</div>
     <div class="ck-vlegend">${segs.map(([n, v, c]) =>
       `<span><i style="background:${c}"></i>${esc(n)} <b>${esc(decimal(v / 1024))}</b></span>`).join("")
