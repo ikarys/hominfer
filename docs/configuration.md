@@ -119,6 +119,9 @@ requests running: the data to size the engine's max concurrency. They are sample
 part of the prompt tokens served from the prefix cache. The launcher adds what they gained between two
 reads to hourly buckets; a counter that goes down (engine restart) counts from zero again. What an
 engine served before the launcher first read it, or while the launcher was stopped, is not counted.
+The same counters, read every second for the ready models, feed the live charts of the dashboard
+(`GET /api/live`: per-second rates of the last 15 minutes, in memory only); `sessions.running`, `waiting` and
+`limit`, when named, add the sessions in use and the queue.
 
 ### `models.json`
 

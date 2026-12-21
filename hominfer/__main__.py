@@ -28,6 +28,7 @@ def main():
         signal.signal(sig, stop)
     app.supervisor.poll()
     threading.Thread(target=app.supervisor.run_forever, args=(config.POLL_S,), daemon=True).start()
+    threading.Thread(target=app.live.run_forever, daemon=True).start()
     print(f"Hominfer: http://{host}:{port}   (Ctrl+C to stop)", flush=True)
     server.serve_forever()
 

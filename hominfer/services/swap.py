@@ -31,6 +31,23 @@ class Swapper:
         finally:
             self.lock.release()
 
+    def restart(self, mid, opts):
+        """Stop mid, start it again with opts (other settings), wait until it answers. Nothing else stops."""
+        if not self.lock.acquire(blocking=False):
+            raise LaunchError(tr("swap.busy"))
+        try:
+            deadline = self.clock() + self.timeout_s
+            self.supervisor.stop(mid)
+            self._wait(lambda s: not s[mid]["pids"], deadline)
+            self._start(mid, opts, deadline)
+            self._wait(lambda s: s[mid]["state"] in ("ready", "error"), deadline)
+            state = self._states()[mid]
+            if state["state"] != "ready":
+                raise LaunchError(state["error"] or tr("swap.failed"))
+            return {"state": "ready"}
+        finally:
+            self.lock.release()
+
     def _states(self):
         self.supervisor.poll()
         return self.supervisor.snapshot["models"]

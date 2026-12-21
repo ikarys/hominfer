@@ -108,6 +108,15 @@ def _stats(app, query):
     return app.supervisor.stats.query(start, end) if app.supervisor.stats else {}
 
 
+def _live(app, query):
+    """GET /api/live?since= (epoch seconds; default: the whole buffer)."""
+    try:
+        since = float(query.get("since", 0))
+    except ValueError:
+        since = 0
+    return app.live.since(since)
+
+
 def _do(action):
     """A handler running action(app) and answering {"ok": true}."""
     def handler(app, match, body):
@@ -120,6 +129,7 @@ ROUTES = [
     Route("GET", re.compile(r"/api/status"), lambda app, m, b: app.supervisor.snapshot),
     Route("GET", re.compile(r"/api/stats"), lambda app, m, b: _stats(app, b)),
     Route("GET", re.compile(r"/api/events"), lambda app, m, b: _events(app, b)),
+    Route("GET", re.compile(r"/api/live"), lambda app, m, b: _live(app, b)),
     Route("GET", re.compile(r"/api/models"), lambda app, m, b: presenters.models(app)),
     Route("GET", re.compile(r"/api/library"), lambda app, m, b: presenters.library(app)),
     Route("GET", re.compile(r"/api/engines"), lambda app, m, b: presenters.engines(app)),
@@ -141,6 +151,7 @@ ROUTES = [
     Route("POST", re.compile(r"/api/settings"), _do(lambda app, m, b: app.settings.update(b))),
     Route("POST", re.compile(r"/api/(start|stop)/(\w+)"), _start_stop),
     Route("POST", re.compile(r"/api/swap/(\w+)"), lambda app, m, b: app.swapper.swap(_model(app, m[1]), b)),
+    Route("POST", re.compile(r"/api/restart/(\w+)"), lambda app, m, b: app.swapper.restart(_model(app, m[1]), b)),
     Route("POST", re.compile(r"/api/command/(\w+)"),
           lambda app, m, b: app.supervisor.preview(_model(app, m[1]), b)),
 ]

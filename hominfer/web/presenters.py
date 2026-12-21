@@ -16,6 +16,7 @@ def models(app):
                         "options": [o | {"label": loc(o["label"]), "choices": _choices(o["choices"])}
                                     for o in m["options"]]}
     engines = {eid: {"label": loc(e["label"]), "needs_file": e["needs_file"], "file_ext": e["file_ext"],
+                     "device_param": e.get("device_param"),
                      "kinds": e.get("kinds"), "installed": reg.installed(eid),
                      "params": {k: p | {"label": loc(p["label"])} | ({"values": _choices(p["values"])}
                                                                     if "values" in p else {})
