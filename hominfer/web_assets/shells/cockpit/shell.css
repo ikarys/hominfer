@@ -114,7 +114,10 @@
 .ck-area { opacity: .5; }
 .ck-line { stroke-width: 1.6; }
 .ck-head { stroke: var(--panel); stroke-width: 2; }
-.ck-xh { stroke: var(--muted); stroke-width: 1; }
+.ck-mean { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.ck-key i.ck-meankey { width: 18px; background: repeating-linear-gradient(90deg, var(--text) 0 5px, transparent 5px 8px) center / 100% 2px no-repeat; }
+.ck-xh line { stroke: var(--text); stroke-width: 1; }
+.ck-xh circle { stroke: var(--panel); stroke-width: 2; }
 .ck-tip { position: absolute; top: 26px; z-index: 2; pointer-events: none; padding: 6px 9px; white-space: nowrap;
   font: 13px/1.45 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .ck-more { margin-top: 10px; border-top: 1px solid var(--line); }
