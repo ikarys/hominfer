@@ -123,6 +123,13 @@ The same counters, read every second for the ready models, feed the live charts 
 (`GET /api/live`: per-second rates of the last 15 minutes, in memory only); `sessions.running`, `waiting` and
 `limit`, when named, add the sessions in use and the queue.
 
+`metrics.in_flight` (optional) is for an engine whose `usage.generated` counter moves only when a request
+ends, which would make the live rate read 0 and then spike: `{"path": "/slots", "busy": "is_processing",
+"generated": "next_token.0.n_decoded"}`. `path` answers a JSON list of slots; `busy` and `generated` are
+fields of a slot (dotted path, a number picks a list item). The live charts add the tokens of the busy
+slots to the counter; the usage history keeps using the counter alone. If `path` does not answer, the
+live charts of the model stay empty.
+
 ### `models.json`
 
 The models, written by the model form and the profile buttons of the page. Per model (the key is the

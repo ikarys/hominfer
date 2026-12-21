@@ -412,6 +412,7 @@
   "cfg.metrics": "metrics: {path: \"/...\", show: [1 to {max} items, each with a label and one of value, rate or ratio (2 expressions like name{k=\"v\"}); unit: {units}]}",
   "cfg.metrics_sessions": "metrics.sessions: {running: expression, waiting and limit optional}, expressions like name{k=\"v\"}",
   "cfg.metrics_usage": "metrics.usage: {key: expression} with keys among {keys}, expressions like name{k=\"v\"}",
+  "cfg.metrics_in_flight": "metrics.in_flight: {path: \"/...\", busy: field, generated: field}, fields like a.0.b, with metrics.usage.generated set",
   "cfg.params_keys": "params: keys made of letters / digits",
   "cfg.device_param": "device_param: must be one of the params",
   "cfg.placeholder": "{var}: neither a param nor {builtins}",

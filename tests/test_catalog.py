@@ -29,6 +29,7 @@ def test_llama_cpp_serves_the_metrics_it_declares(cid):
     assert "--metrics" in e["command"]  # llama-server answers 501 on /metrics without it
     # its prompt counter leaves cached tokens out: a `cached` usage would show a wrong cache share
     assert set(e["metrics"]["usage"]) == {"prompt", "generated"}
+    assert e["metrics"]["in_flight"]["path"] == "/slots"  # tokens_predicted_total moves only when a request ends
 
 
 def test_recipes_follow_the_gpu_vendor(tmp_path):

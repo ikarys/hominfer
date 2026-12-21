@@ -29,6 +29,7 @@
       "metrics": {
         "path": "/metrics",
         "usage": {"prompt": "llamacpp:prompt_tokens_total", "generated": "llamacpp:tokens_predicted_total"},
+        "in_flight": {"path": "/slots", "busy": "is_processing", "generated": "next_token.0.n_decoded"},
         "sessions": {"running": "llamacpp:requests_processing", "waiting": "llamacpp:requests_deferred"},
         "show": [
           {"label": {"en": "Running", "fr": "En cours"}, "value": "llamacpp:requests_processing"},
@@ -90,6 +91,7 @@
       "metrics": {
         "path": "/metrics",
         "usage": {"prompt": "llamacpp:prompt_tokens_total", "generated": "llamacpp:tokens_predicted_total"},
+        "in_flight": {"path": "/slots", "busy": "is_processing", "generated": "next_token.0.n_decoded"},
         "sessions": {"running": "llamacpp:requests_processing", "waiting": "llamacpp:requests_deferred"},
         "show": [
           {"label": {"en": "Running", "fr": "En cours"}, "value": "llamacpp:requests_processing"},

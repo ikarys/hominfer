@@ -97,6 +97,10 @@ def test_engine_accepts_good_metrics():
     GOOD | {"usage": {}},
     GOOD | {"usage": {"tokens": "a"}},
     GOOD | {"usage": {"prompt": "a b"}},
+    GOOD | {"in_flight": {"path": "/s", "busy": "b", "generated": "n"}},  # no usage.generated to add to
+    GOOD | {"usage": {"generated": "g"}, "in_flight": {"path": "/s", "busy": "b"}},
+    GOOD | {"usage": {"generated": "g"}, "in_flight": {"path": "s", "busy": "b", "generated": "n"}},
+    GOOD | {"usage": {"generated": "g"}, "in_flight": {"path": "/s", "busy": "b", "generated": "n..x"}},
     "nope",
 ])
 def test_engine_rejects_bad_metrics(bad):
