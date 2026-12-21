@@ -99,7 +99,7 @@ footer p { margin: 0; }
         <h2>Any model, with the engine you choose.</h2>
         <p>llama.cpp, vLLM, Ninfer or a command-line server released last week: an engine is a JSON block in a file, not code. hominfer fills in the port, the model file and your options, then starts it, checks its health endpoint and keeps it in view.</p>
         <figure>
-          <img src="images/models.png" width="1600" height="1000" alt="The Models page listing five models served by four different engines" fetchpriority="high">
+          <img src="images/models-ops.png" width="1600" height="1000" alt="The Models page listing five models served by four engines, with the settings of the selected one" fetchpriority="high">
           <figcaption>Five models, four engines, one list. Filters by kind, engine and state.</figcaption>
         </figure>
         <pre><b>"llama.cpp"</b>: {
@@ -111,19 +111,20 @@ footer p { margin: 0; }
         <p class="small-note">An engine entry from <a href="https://github.com/ikarys/hominfer/blob/main/engines.example.json">engines.example.json</a>, shortened.</p>
       </section>
       <section>
-        <h2>One card per model: start, stop, profile.</h2>
-        <p>Each model gets a card with live VRAM, RAM, CPU and GPU load, its local and LAN endpoints ready to copy, and the engine's own counters. Context size, parallel sessions, vision, CPU or GPU are saved as profiles and switched in one click.</p>
+        <h2>Watch what your model consumes, second by second.</h2>
+        <p>The running model gets the whole screen: tokens generated and read per second, how much of the prompt came from the prefix cache, sessions running and queued, drawn every second over the last 1, 5 or 15 minutes. VRAM, GPU load, temperature and power stay in one strip on top; its local and LAN endpoints are ready to copy.</p>
+        <p>Next to it, everything else you can launch, each with its profile (context size, parallel sessions, vision, CPU or GPU) and a verdict before you click: fits, or which running model it would stop. A model that does not fit swaps out what is in the way; a running one restarts with other settings in one step.</p>
         <figure>
-          <img src="images/theme-light-classic.png" width="1600" height="1000" alt="A model card for Swift 1.5 Qwen 3.8 27B: 29.1 GB of VRAM, its endpoints, engine counters and the Start and Stop buttons" loading="lazy">
-          <figcaption>The dashboard in the light theme. Five more themes and a denser cockpit layout are in Settings.</figcaption>
+          <img src="images/dashboard-live.png" width="1600" height="1000" alt="The cockpit dashboard: Qwen4 35B-A3B ready, per-second charts of generated and prompt tokens and of cache hits, and a Launch panel with four other models" loading="lazy">
+          <figcaption>The cockpit layout in the ops theme, one model generating on an RTX 5090. Six more themes and a classic layout are in Settings.</figcaption>
         </figure>
       </section>
       <section>
         <h2>See how your models are really used.</h2>
-        <p>Up time, busy time, peak requests and how many sessions run at once, per model and per engine, over 24 hours, 7, 30 or 90 days, or any range. The numbers you need to size context and parallel sessions.</p>
+        <p>Requests, prompt and generated tokens, the share of the prompt served from cache and the throughput while busy, per model and per engine, over 24 hours, 7, 30 or 90 days, or any range. Up time, busy time and sessions at once tell you how to size context and parallel sessions.</p>
         <figure>
-          <img src="images/stats-classic.png" width="1600" height="1000" alt="The Stats page over seven days: 355 hours up, 49 hours busy, a daily chart of requests running at once, and tables by model and by engine" loading="lazy">
-          <figcaption>A real week on one RTX 5090: 355 hours of model up time, 49 of them busy.</figcaption>
+          <img src="images/stats-classic-usage.png" width="1600" height="1000" alt="The Stats page over 24 hours: 103 requests, 3.1M prompt tokens, 93 % of them from cache, 344.8K generated tokens, hourly charts and tables by model and by engine" loading="lazy">
+          <figcaption>A real day on one RTX 5090: 103 requests, 93 % of the prompt served from cache.</figcaption>
         </figure>
       </section>
       <section>
