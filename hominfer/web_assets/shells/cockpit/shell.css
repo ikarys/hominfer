@@ -109,7 +109,7 @@
 .ck-kpi:first-child { border-left: 0; padding-left: 0; }
 .ck-kpi .ck-v { font: 600 var(--ck-big) / 1 var(--font-mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-kpi .ck-v small { font-size: .42em; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
-.ck-kpi .ck-k { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.ck-kpi .ck-k { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .ck-kpi .ck-d { margin-top: 2px; font: 13px var(--font-mono); color: var(--muted); }
 .ck-kpi.ck-gen .ck-v { color: var(--accent); }
 .ck-kpi.ck-cache .ck-v { color: var(--seg-2); }
@@ -147,7 +147,7 @@
 .ck-more summary { cursor: pointer; padding-top: 8px; font-size: 13px; color: var(--muted); }
 .ck-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 10px 0 0; }
 .ck-facts div { min-width: 0; }
-.ck-facts dt { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-facts dt { font-size: 13px; color: var(--muted); }
 .ck-facts dd { margin: 1px 0 0; font: 600 15px var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* other running models: one compact row each */
@@ -320,3 +320,13 @@ body.ck-adjust .ck-scrim { opacity: 1; pointer-events: auto; }
 .ck-params .hf-files { max-height: none; }
 .ck-params .hf-files .why { padding-left: 0; }
 .ck-params-body .row { flex-wrap: wrap; }
+
+/* ---- the "i" that explains a figure, and its bubble (see info.js) ---- */
+.ck-i { position: relative; display: inline-block; box-sizing: border-box; width: 14px; height: 14px; margin-left: 6px;
+  border: 1px solid currentColor; border-radius: 50%; color: var(--muted);
+  font: 600 10px/12px var(--font-mono); text-align: center; text-transform: none; vertical-align: 1px; cursor: help; }
+.ck-i::after { content: ""; position: absolute; inset: -6px; }  /* easier to hit than it looks */
+.ck-i:hover, .ck-i:focus-visible { color: var(--text); }
+.ck-bubble { position: fixed; z-index: 50; box-sizing: border-box; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 9px 12px;
+  pointer-events: none; font-size: 14px; line-height: 1.45; color: var(--text); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; }
+.ck-bubble[hidden] { display: none; }
