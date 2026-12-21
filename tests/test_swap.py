@@ -76,3 +76,16 @@ def test_swap_gives_up_after_the_timeout():
     sup = FakeSupervisor(up=set(), on_gpu=set(), load=10**6)
     with pytest.raises(LaunchError):
         swapper(sup, timeout_s=5).swap("img", {})
+
+
+def test_restart_stops_then_starts_the_same_model_only():
+    sup = FakeSupervisor(up={"llm", "embed"}, on_gpu={"llm"})
+    assert swapper(sup).restart("llm", {"ctx": "8"}) == {"state": "ready"}
+    assert sup.calls == [("stop", "llm"), ("start", "llm")]
+    assert sup.up == {"llm", "embed"}
+
+
+def test_restart_reports_an_engine_that_dies():
+    sup = FakeSupervisor(up={"llm"}, on_gpu={"llm"}, dies=True)
+    with pytest.raises(LaunchError):
+        swapper(sup).restart("llm", {})

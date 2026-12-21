@@ -1,0 +1,17 @@
+/* Ops theme ("dense ops console": dark brown, amber and sea green, IBM Plex Mono numbers): always dark */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+:root[data-theme="ops"] {
+  --bg: #1a120b; --panel: #2a1d12; --panel-2: #332416; --line: #4b3a22;
+  --text: #f5e6c8; --muted: #b49b74; --faint: #a08b68;
+  --accent: #e8a33d; --accent-ink: #1a120b;
+  --ok: #6fd06a; --warn: #e07b39; --err: #e0604a; --idle: #6b5638;
+  --seg-1: #e8a33d; --seg-2: #5fa08a; --seg-other: #6b5638;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-display: var(--font-body);
+  --radius: 4px; --radius-sm: 4px; --border-w: 1px;
+  color-scheme: dark;
+}
+[data-theme="ops"] select, [data-theme="ops"] input, [data-theme="ops"] textarea { background: var(--bg); border-color: var(--line); }
+[data-theme="ops"] button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+[data-theme="ops"] ::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }

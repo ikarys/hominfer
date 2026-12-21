@@ -82,7 +82,9 @@ def test_page_renders_with_each_theme_and_shell(shell, theme):
     assert f'href="/shells/{shell}/shell.css"' in out
     assert ("data-theme" in re.search(r"<html[^>]*>", out)[0]) == (theme != "auto")
     assert (f"/css/themes/{theme}.css" in out) == (theme in web_assets.themes())
-    for ident in ("cards", "cfgTable", "setTheme", "setShell", "modelDlg", "folderDlg"):
+    # #cards is the shared dashboard's: a shell with its own home view (and script) draws its own
+    own_home = web_assets.view_parts(shell, "home")[0] == "shells"
+    for ident in ("cfgTable", "setTheme", "setShell", "modelDlg", "folderDlg", *(() if own_home else ("cards",))):
         assert f'id="{ident}"' in out
 
 

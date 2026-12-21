@@ -11,8 +11,8 @@ Layers whose dependencies point inwards: `web` → `services` → `domain`, with
 | Layer | Role |
 |---|---|
 | `web/` | HTTP: route table (URL → service call), presenters (JSON for the page), page rendering, static files, server (transport, errors) |
-| `services/` | use cases: `supervisor` (start / stop / measure), `registry` (engines.json + models.json), `model_editor`, `swap` (stop what's in the way, start, wait until ready), `library`, `downloads`, `catalog` (engine installs), `updates`, `events` (in-memory log of what happened, served by `GET /api/events?since=<id>`), `hub` (Hugging Face verdicts), `settings`, `folders` (folder picker), `jobs` (background jobs) |
-| `domain/` | pure rules: engine command building, model validation, compatibility verdicts, card state and VRAM, `events` (what changed between two status snapshots) |
+| `services/` | use cases: `supervisor` (start / stop / measure), `registry` (engines.json + models.json), `model_editor`, `swap` (stop what's in the way, start, wait until ready; also `restart` with other settings), `live` (usage counters of the ready models read every second, 15 minutes of per-second rates in memory, served by `GET /api/live?since=<t>`), `library`, `downloads`, `catalog` (engine installs), `updates`, `events` (in-memory log of what happened, served by `GET /api/events?since=<id>`), `hub` (Hugging Face verdicts), `settings`, `folders` (folder picker), `jobs` (background jobs) |
+| `domain/` | pure rules: engine command building, model validation, compatibility verdicts, card state and VRAM, `events` (what changed between two status snapshots), `live` (a per-second point from two counter reads) |
 | `infra/` | system access: GPU (`nvidia-smi`, amdgpu sysfs), processes, network, files, Hugging Face, git, sleep inhibition |
 
 - `app.py` wires the services together (composition root); `__main__.py` starts the server.

@@ -114,7 +114,7 @@ export function renderWindowsGpu(g) {
 }
 
 // VRAM bar: system (display...), then each model, then whatever else uses it
-function vramSegments(st) {
+export function vramSegments(st) {
   const g = st.gpu;
   const segs = [[t("ui.sys.baseline"), Math.min(g.baseline, g.used), "var(--seg-other)"]];
   let rest = g.used - segs[0][1];

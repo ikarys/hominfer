@@ -84,6 +84,10 @@ hominfer swap flux      # -> {"state": "ready", "stopped": ["qwen4"]}
 hominfer swap qwen4     # back to the LLM
 ```
 
+`POST /api/restart/<id>` (body = start options) stops `<id>` and starts it again with those options, nothing
+else stops; it returns once the model answers. The page's **Restart…** uses it to change, say, the number of
+parallel sessions of a running model.
+
 The call blocks until the model is ready (up to 10 minutes) and fails with the engine's error if it
 stops while loading; one swap runs at a time. An agent that runs on the model it swaps away must not
 drive the swap from that model's own turn: do it from code (a tool), between two model calls.

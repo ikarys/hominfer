@@ -16,3 +16,8 @@ def test_windows_gpu_aggregation():
                                       {"name": "dwm", "bytes": 250 * 2**20}]
     assert wingpu.aggregate({}) == []
     assert wingpu.aggregate(json.loads('{"samples": [], "names": {}}')) == []
+
+
+def test_plausible_drops_processes_bigger_than_the_card():
+    procs = [{"name": "NVIDIA Overlay", "bytes": 255 * 2**30}, {"name": "dwm", "bytes": 2 * 2**30}]
+    assert wingpu.plausible(procs, 32607) == [{"name": "dwm", "bytes": 2 * 2**30}]

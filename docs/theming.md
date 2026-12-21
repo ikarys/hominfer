@@ -65,9 +65,12 @@ Dialogs are added by `index.html`, outside the shell. No inline `style=` anywher
 - `shells/<name>/shell.js` (optional ES module, loaded after `main.js` starts) may export `home = { build, poll }`
   (replaces the dashboard cards and polling, which then run on every view) and `settings` (an async function
   called instead of the default Settings wiring). Only `.js` files of a shell are served, never its HTML.
-- The `cockpit` shell uses all of this: status band, event log, model list and detail pane with an action bar, and
-  its own Settings layout (engine list with filters, parameter defaults pane). Its detail pane reuses the shared
-  model card and drives its buttons, so confirmations stay in one place.
+- The `cockpit` shell uses all of this. Its home is built for one main running model: a machine strip (GPU busy,
+  VRAM split by model, temperature, power), a big panel for the main model with live numbers and per-second
+  charts of generated tokens, prompt tokens (from cache / computed) and cache hits (`GET /api/live`), one compact
+  row per other running model, a Launch panel (profile, VRAM verdict, Start or Swap) with an Adjust drawer for
+  every start setting (also to restart a running model), the events, and the engine log as a bottom drawer. It
+  has its own Settings layout too (engine list with filters, parameter defaults pane).
 
 ### Adding a shell from a mockup
 
