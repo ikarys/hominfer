@@ -43,10 +43,10 @@
 .ck-vtop { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
 .ck-vtop b { font: 600 15px var(--font-mono); color: var(--text); }
 .ck-vram.warn .ck-vtop span:first-child b { color: var(--warn); } .ck-vram.err .ck-vtop span:first-child b { color: var(--err); }
-/* the same meter lying down, fifty segments; red only starts near the 95 % alert of band.js, because a loaded model
+/* the same meter lying down, fifty segments; full red comes later (92 %) than on the others, because a loaded model
    normally fills most of the card. The thin strip below keeps the split by model */
 .ck-vbar { height: 14px; margin-top: 6px;
-  background: linear-gradient(to right, var(--ok) 28%, oklch(from var(--warn) calc(l + .13) c 95) 48%, var(--warn) 66% 88%, var(--err) 94%);
+  background: linear-gradient(to right, var(--ok) 28%, oklch(from var(--warn) calc(l + .13) c 95) 48%, var(--warn) 68%, var(--err) 92%);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 14' preserveAspectRatio='none'%3E%3Crect y='0' width='4' height='14' rx='1.5'/%3E%3C/svg%3E") 0 0 / 2% 100%,
     linear-gradient(to right, #000 calc(var(--lit) * 2%), rgb(0 0 0 / .2) 0);
   mask-composite: intersect; }
