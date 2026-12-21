@@ -97,11 +97,14 @@ how optional params work.
 
 #### Engine metrics
 
-`metrics.show` lists up to 16 items, each with a `label` (text or `{"en": ..., "fr": ...}`) and either
-`"value": EXPR` or `"ratio": [EXPR_A, EXPR_B]` (A / B; with `"one_minus": true`, 1 - A / B).
+`metrics.show` lists up to 16 items, each with a `label` (text or `{"en": ..., "fr": ...}`) and one of
+`"value": EXPR`, `"ratio": [EXPR_A, EXPR_B]` (A / B; with `"one_minus": true`, 1 - A / B) or
+`"rate": EXPR` (the increase per second of a counter since the previous read, e.g. tokens per second;
+shown from the second read, and left out when the counter goes down).
 `EXPR` is a metric name with an optional label selector, `name` or `name{k="v",k2="v2"}`: the samples
 having at least those labels are summed. An item without a match (or dividing by zero) is left out.
-`unit`: `count` (default), `bytes`, `pct` (a ratio shown as a percentage) or `x` (2 decimals and `×`).
+`unit`: `count` (default), `bytes`, `pct` (a ratio shown as a percentage), `x` (2 decimals and `×`) or
+`per_s` (1 decimal and `/s`, the default of `rate`).
 `event` (optional): `"preemptions"` marks a counter whose increase is logged in the event log.
 The launcher reads the endpoint for ready models only, at most every 5 seconds.
 
