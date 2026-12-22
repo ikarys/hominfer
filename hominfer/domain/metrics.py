@@ -12,6 +12,7 @@ KINDS = ("value", "ratio", "rate")
 USAGE = ("requests", "prompt", "generated", "cached")  # counters kept in the usage history
 MAX_ITEMS = 16
 MAX_LABEL = 60
+MAX_HELP = 400
 _NAME = r"[a-zA-Z_:][a-zA-Z0-9_:]*"
 _PAIR = re.compile(r'\s*(\w+)\s*=\s*"((?:[^"\\]|\\.)*)"\s*(?:,|$)')
 # a label value is quoted: braces and commas inside it do not end the label set
@@ -89,7 +90,8 @@ def _value(item, samples, prev, dt):
 
 
 def evaluate(show, samples, *, loc=str, prev=(), dt=0):
-    """-> [{"label", "value", "unit"}], the items with a value only. loc: label text (str or {lang: text}).
+    """-> [{"label", "value", "unit"}] plus "help" and "event" when the item has them, the items with a value only.
+    loc: text of a label or help (str or {lang: text}).
     prev, dt: the samples of the previous read and the seconds since, for `rate` items."""
     out = []
     for item in show:
@@ -97,19 +99,21 @@ def evaluate(show, samples, *, loc=str, prev=(), dt=0):
         if v is not None:
             unit = item.get("unit", "per_s" if "rate" in item else "count")
             out.append({"label": loc(item["label"]), "value": v, "unit": unit}
+                       | ({"help": loc(item["help"])} if "help" in item else {})
                        | ({"event": item["event"]} if "event" in item else {}))
     return out
 
 
-def _label_ok(x):
-    return isinstance(x, str) and 0 < len(x) <= MAX_LABEL
+def _text_ok(x, longest):
+    """A text, or one per language ({lang: text})."""
+    texts = list(x.values()) if isinstance(x, dict) else [x]
+    return bool(texts) and all(isinstance(s, str) and 0 < len(s) <= longest for s in texts)
 
 
 def _item_ok(i):
     if not isinstance(i, dict):
         return False
-    lab = i.get("label")
-    if not (_label_ok(lab) or isinstance(lab, dict) and lab and all(_label_ok(v) for v in lab.values())):
+    if not _text_ok(i.get("label"), MAX_LABEL) or "help" in i and not _text_ok(i["help"], MAX_HELP):
         return False
     if sum(k in i for k in KINDS) != 1 or i.get("unit", "count") not in UNITS:
         return False

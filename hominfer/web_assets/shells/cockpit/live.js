@@ -1,15 +1,17 @@
 // Running models. The main one (it has live series, else the biggest in VRAM) gets the big panel: live numbers
 // and graduated per-second charts of generated tokens, prompt tokens (from cache / computed) and cache hits,
 // fed by GET /api/live. Any other running model gets one compact row.
-import { $, esc } from "../../js/dom.js";
+import { $, esc, repaint } from "../../js/dom.js";
 import { decimal, dur, gb, metric } from "../../js/format.js";
 import { t } from "../../js/i18n.js";
 import { state } from "../../js/state.js";
+import { hint, info } from "./info.js";
 import { busy } from "./launch.js";
 
 const KEEP_S = 900;
 const live = { points: {}, totals: {}, last: 0 };  // model id -> [[t, gen, prompt, cached, running]]
 let windowS = 300, mainId = null;
+let pointer = null;  // chart under the mouse: { key, clientX }
 
 export const isLive = s => s.pids.length > 0 || s.state === "error";
 
@@ -58,6 +60,11 @@ const avg = (pts, i, n) => {
   const v = pts.slice(-n).map(p => p[i]).filter(x => x != null);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 };
+// mean rate over the shown window, idle seconds left out: the speed while it generates
+const genSpeed = pts => {
+  const v = pts.filter(p => p[0] - live.last >= -windowS && p[1] > 0).map(p => p[1]);
+  return avg(v.map(x => [x]), 0, v.length);
+};
 // share of the prompt served from cache; idle seconds carry the last share so the line stays readable
 function cacheShares(pts) {
   let prev = null;
@@ -68,25 +75,27 @@ const cacheOver = (pts, n) => {
   return all > 0 ? c / all * 100 : null;
 };
 
-const kpi = (v, unit, k, d, cls = "") => `<div class="ck-kpi ${cls}"><div class="ck-v">${esc(v)}${unit ? `<small>${esc(unit)}</small>` : ""}</div>`
-  + `<div class="ck-k">${esc(k)}</div>${d != null ? `<div class="ck-d">${esc(d)}</div>` : ""}</div>`;
+// help: the "i" of the label, from info() or hint()
+const kpi = (v, unit, k, help, d, cls = "") => `<div class="ck-kpi ${cls}"><div class="ck-v">${esc(v)}${unit ? `<small>${esc(unit)}</small>` : ""}</div>`
+  + `<div class="ck-k">${esc(k)}${help}</div>${d != null ? `<div class="ck-d">${esc(d)}</div>` : ""}</div>`;
 
 function kpis(id, s) {
   const pts = live.points[id], tot = live.totals[id] || {};
   if (!pts?.length) {  // no live series: the engine's own per-second items, if any
     return (s.metrics || []).filter(i => i.unit === "per_s").map((i, n) => {
       const [num, unit] = metric(i.value, i.unit).split("/");
-      return kpi(num, "/" + unit, i.label, null, n ? "" : "ck-gen");
+      return kpi(num, "/" + unit, i.label, info(i.help), null, n ? "" : "ck-gen");
     }).join("");
   }
   const last = pts.at(-1), shares = cacheShares(pts);
-  return kpi(fmtK(last[1]), "tok/s", t("ui.ck.k_gen"), t("ui.ck.avg_1min", { v: fmtK(avg(pts, 1, 60)) }), "ck-gen")
-    + kpi(fmtK(last[2]), "tok/s", t("ui.ck.k_prompt"), t("ui.ck.avg_1min", { v: fmtK(avg(pts, 2, 60)) }))
-    + kpi(shares.at(-1) == null ? "–" : String(Math.round(shares.at(-1))), "%", t("ui.ck.k_cache"), t("ui.ck.over_1min", { v: pct(cacheOver(pts, 60)) }), "ck-cache")
+  return kpi(fmtK(last[1]), "tok/s", t("ui.ck.k_gen"), hint("ui.ck.h_gen"), t("ui.ck.avg_1min", { v: fmtK(avg(pts, 1, 60)) }), "ck-gen")
+    + kpi(shares.at(-1) == null ? "–" : String(Math.round(shares.at(-1))), "%", t("ui.ck.k_cache"), hint("ui.ck.h_cache"), t("ui.ck.over_1min", { v: pct(cacheOver(pts, 60)) }), "ck-cache")
     + (tot.running != null ? kpi(String(Math.round(tot.running)), tot.limit != null ? "/ " + Math.round(tot.limit) : "", t("ui.ck.k_sessions"),
+      hint("ui.ck.h_sessions"),
       tot.waiting != null ? t("ui.ck.queue", { n: Math.round(tot.waiting) }) : null) : "")
-    + (s.metrics || []).filter(i => i.unit === "x").slice(0, 1).map(i => kpi(decimal(i.value, 2), "×", i.label, null)).join("")
-    + (tot.requests != null ? kpi(Math.round(tot.requests).toLocaleString(t("locale")), "", t("ui.ck.k_requests"), t("ui.ck.since_start")) : "");
+    + (s.metrics || []).filter(i => i.unit === "x").slice(0, 1).map(i => kpi(decimal(i.value, 2), "×", i.label, info(i.help), null)).join("")
+    + (tot.requests != null ? kpi(Math.round(tot.requests).toLocaleString(t("locale")), "", t("ui.ck.k_requests"),
+      hint("ui.ck.h_requests"), t("ui.ck.since_start")) : "");
 }
 
 // ---- graduated charts, drawn at their real pixel size ----
@@ -108,8 +117,8 @@ function timeTicks(W, H, x) {
   return s;
 }
 
-// layers: [{values, color}] stacked from the bottom; pct: fixed 0-100 scale
-function chart(svg, pts, layers, { pct: isPct = false } = {}) {
+// layers: [{values, color}] stacked from the bottom; pct: fixed 0-100 scale; mean: value of the dashed line
+function chart(svg, pts, layers, { pct: isPct = false, mean = null } = {}) {
   const W = Math.round(svg.getBoundingClientRect().width), H = Math.round(svg.getBoundingClientRect().height);
   if (!W || !H) return;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -137,9 +146,10 @@ function chart(svg, pts, layers, { pct: isPct = false } = {}) {
     base = top;
   }
   if (keep.length) s += `<circle cx="${x(keep.at(-1)[0]).toFixed(1)}" cy="${y(base.at(-1)).toFixed(1)}" r="4" fill="${layers.at(-1).color}" class="ck-head"/>`;
-  s += `<line class="ck-xh" x1="0" x2="0" y1="${PAD.t}" y2="${H - PAD.b}" visibility="hidden"/>`;
+  if (mean != null) s += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(mean).toFixed(1)}" y2="${y(mean).toFixed(1)}" class="ck-mean"/>`;
+  s += `<g class="ck-xh" visibility="hidden"><line y1="${PAD.t}" y2="${H - PAD.b}"/><circle r="4" fill="${layers.at(-1).color}"/></g>`;
   svg.innerHTML = s;
-  svg.dataset.w = W;
+  svg.marks = keep.map(([a, i], k) => ({ p: pts[i], x: x(a), y: y(base[k]) }));  // what the crosshair snaps to
 }
 
 function charts(el, id) {
@@ -149,40 +159,43 @@ function charts(el, id) {
   if (!pts?.length) return;
   const col = i => pts.map(p => p[i]);
   const computed = pts.map(p => p[2] == null ? null : Math.max(0, p[2] - (p[3] || 0)));
-  chart($("[data-chart=gen] svg", el), pts, [{ values: col(1), color: "var(--accent)" }]);
+  const mean = genSpeed(pts);
+  chart($("[data-chart=gen] svg", el), pts, [{ values: col(1), color: "var(--accent)" }], { mean });
+  $("[data-k=mean]", el).textContent = mean == null ? "–" : `${fmtK(mean)} tok/s`;
   chart($("[data-chart=prompt] svg", el), pts, [{ values: col(3), color: "var(--seg-2)" }, { values: computed, color: "var(--ck-computed)" }]);
   chart($("[data-chart=cache] svg", el), pts, [{ values: cacheShares(pts), color: "var(--seg-2)" }], { pct: true });
   const last = pts.at(-1), share = cacheShares(pts).at(-1);
   $("[data-now=gen]", el).textContent = `${fmtK(last[1])} tok/s`;
   $("[data-now=prompt]", el).textContent = `${fmtK(last[2])} tok/s`;
   $("[data-now=cache]", el).textContent = pct(share);
+  crosshair(el);  // the redraw wiped it: put it back under a still mouse
 }
 
-// hover: a crosshair and the values of that second
-function hover(e) {
-  const fig = e.target.closest("[data-chart]");
-  const panel = e.target.closest("[data-run]");
-  if (!fig || !panel) return;
-  const svg = $("svg", fig), tip = $(".ck-tip", fig), pts = live.points[panel.dataset.run];
-  const r = svg.getBoundingClientRect(), W = +svg.dataset.w || r.width;
-  const fx = e.clientX - r.left;
-  if (!pts?.length || fx < PAD.l) { tip.hidden = true; return; }
-  const ago = -(1 - (fx - PAD.l) / (W - PAD.l - PAD.r)) * windowS;
-  const at = live.last + ago;
-  const p = pts.reduce((best, q) => Math.abs(q[0] - at) < Math.abs(best[0] - at) ? q : best, pts[0]);
-  const a = Math.round(live.last - p[0]);
-  tip.innerHTML = `${esc(a ? t("ui.ck.s_ago", { n: a }) : t("ui.ck.now"))}<br>${esc(t("ui.ck.k_gen"))} <b>${esc(fmtK(p[1]))}</b> tok/s<br>`
-    + `${esc(t("ui.ck.k_prompt"))} <b>${esc(fmtK(p[2]))}</b> tok/s<br>${esc(t("ui.ck.k_cache"))} <b>${esc(p[2] > 0 ? pct((p[3] || 0) / p[2] * 100) : "–")}</b>`;
-  tip.hidden = false;
-  tip.style.left = Math.min(fx + 14, r.width - 200) + "px";
-  const xh = $(".ck-xh", svg);
-  xh.setAttribute("x1", fx); xh.setAttribute("x2", fx); xh.setAttribute("visibility", "visible");
+// a crosshair on the second under the mouse, and the values of that second
+function crosshair(el) {
+  for (const fig of el.querySelectorAll("[data-chart]")) {
+    const svg = $("svg", fig), tip = $(".ck-tip", fig), xh = $(".ck-xh", svg), r = svg.getBoundingClientRect();
+    const fx = pointer?.key === fig.dataset.chart ? pointer.clientX - r.left : -1;
+    const on = fx >= PAD.l && svg.marks?.length > 0;
+    tip.hidden = !on;
+    xh?.setAttribute("visibility", on ? "visible" : "hidden");
+    if (!on) continue;
+    const { p, x, y } = svg.marks.reduce((best, m) => Math.abs(m.x - fx) < Math.abs(best.x - fx) ? m : best);
+    const a = Math.round(live.last - p[0]);
+    tip.innerHTML = `${esc(a ? t("ui.ck.s_ago", { n: a }) : t("ui.ck.now"))}<br>${esc(t("ui.ck.k_gen"))} <b>${esc(fmtK(p[1]))}</b> tok/s<br>`
+      + `${esc(t("ui.ck.k_prompt"))} <b>${esc(fmtK(p[2]))}</b> tok/s<br>${esc(t("ui.ck.k_cache"))} <b>${esc(p[2] > 0 ? pct((p[3] || 0) / p[2] * 100) : "–")}</b>`;
+    const w = tip.offsetWidth;
+    tip.style.left = (x + 14 + w > r.width ? x - 14 - w : x + 14) + "px";
+    $("line", xh).setAttribute("x1", x); $("line", xh).setAttribute("x2", x);
+    $("circle", xh).setAttribute("cx", x); $("circle", xh).setAttribute("cy", y);
+  }
 }
-function unhover(e) {
-  const fig = e.target.closest?.("[data-chart]");
-  if (!fig) return;
-  $(".ck-tip", fig).hidden = true;
-  $(".ck-xh", fig)?.setAttribute("visibility", "hidden");
+function movePointer(e) {
+  const fig = e.type === "mousemove" && e.target.closest("[data-chart]");
+  if (!fig && !pointer) return;
+  pointer = fig ? { key: fig.dataset.chart, clientX: e.clientX } : null;
+  const el = $(".ck-run", e.currentTarget);
+  if (el) crosshair(el);
 }
 
 // ---- markup ----
@@ -204,7 +217,8 @@ function mainSkeleton(id) {
         <span class="ck-note">${esc(t("ui.ck.hover_hint"))}</span>
         <span class="ck-seg" role="group" aria-label="${esc(t("ui.ck.window"))}">${[60, 300, 900].map(w =>
           `<button type="button" data-win="${w}" aria-pressed="${w === windowS}">${esc(t("ui.ck.win_min", { n: w / 60 }))}</button>`).join("")}</span></div>
-      ${figure("gen", t("ui.ck.c_gen"), keyOf("var(--accent)", t("ui.ck.decode")))}
+      ${figure("gen", t("ui.ck.c_gen"), keyOf("var(--accent)", t("ui.ck.decode"))
+        + `<span class="ck-key"><i class="ck-meankey"></i>${esc(t("ui.ck.mean_gen"))} <b data-k="mean"></b>${hint("ui.ck.h_mean_gen")}</span>`)}
       ${figure("prompt", t("ui.ck.c_prompt"), keyOf("var(--seg-2)", t("ui.ck.from_cache")) + keyOf("var(--ck-computed)", t("ui.ck.computed")))}
       ${figure("cache", t("ui.ck.c_cache"), `<span class="ck-note">${esc(t("ui.ck.c_cache_hint"))}</span>`)}
     </div>
@@ -224,14 +238,14 @@ function updateMain(el, id, s, st) {
   const msg = $("[data-k=msg]", el);
   msg.hidden = !s.error;
   msg.textContent = s.error || "";
-  $("[data-k=kpis]", el).innerHTML = kpis(id, s);
+  repaint($("[data-k=kpis]", el), kpis(id, s));
   charts(el, id);
   const rest = (s.metrics || []).filter(i => i.unit !== "per_s");
   const facts = [["VRAM", !s.pids.length ? "–" : s.vram_how === "shared" ? "?" : gb(s.vram_mib)],
     [t("ui.sys.ram"), s.pids.length ? gb(s.rss_mib) : "–"], ["CPU", s.pids.length ? Math.round(s.cpu_machine_pct) + " %" : "–"],
-    ...rest.map(i => [i.label, metric(i.value, i.unit)])];
+    ...rest.map(i => [i.label, metric(i.value, i.unit), i.help])];
   $("[data-k=moreTitle]", el).textContent = t("ui.ck.counters", { n: facts.length });
-  $("[data-k=facts]", el).innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  repaint($("[data-k=facts]", el), facts.map(([k, v, help]) => `<div><dt>${esc(k)}${info(help)}</dt><dd>${esc(v)}</dd></div>`).join(""));
 }
 
 // a compact row for a model that runs next to the main one
@@ -283,14 +297,14 @@ export function renderLive(st) {
 export function renderCharts() {
   const el = mainId && $(`.ck-run[data-run="${mainId}"]`);
   if (!el || !state.last?.models[mainId]) return;
-  $("[data-k=kpis]", el).innerHTML = kpis(mainId, state.last.models[mainId]);
+  repaint($("[data-k=kpis]", el), kpis(mainId, state.last.models[mainId]));
   charts(el, mainId);
 }
 
 export function bindLive() {
   const box = $("#ckLive");
-  box.addEventListener("mousemove", hover);
-  box.addEventListener("mouseout", e => { if (!e.relatedTarget?.closest?.("[data-chart]")) unhover(e); });
+  box.addEventListener("mousemove", movePointer);
+  box.addEventListener("mouseleave", movePointer);
   box.addEventListener("click", e => {
     const w = e.target.closest("[data-win]");
     if (!w) return;
