@@ -32,7 +32,7 @@ you edit by hand for the rest.
   the next start uses the new defaults (`engines.json`).
 
 Done by hand only: an engine that isn't in the catalog (its command, health check, metrics…), `vram_mib`,
-`conflicts`, labelled menu values, texts in several languages, `restart`. After editing `models.json`,
+`max_leases`, `conflicts`, labelled menu values, texts in several languages, `restart`. After editing `models.json`,
 **Reload models.json** picks it up; a change to `engines.json` needs a restart of the launcher.
 
 ## Environment variables
@@ -146,12 +146,13 @@ form's **Identifier**):
 | `file` | model file, for engines that load one |
 | `port` | where the engine listens |
 | `vram_mib` | optional: VRAM to have free before starting. Estimated from the file size when missing |
+| `max_leases` | optional: how many [leases](how-to.md#share-the-gpu-between-jobs) the model takes at once (1 or more). No limit when missing |
 | `conflicts` | `{"port": "name"}`: other services that must not be running |
 | `params` | per engine param: one value (fixed), a list (a menu on the card, first = default), or `[value, label]` pairs |
 | `extra_args` | list of arguments appended to the engine's command (**Advanced arguments** in the form) |
 | `profiles` | named sets of param values, picked on the card |
 
-`vram_mib` and `conflicts` are the only keys the form doesn't edit; it keeps them when it saves.
+`vram_mib`, `max_leases` and `conflicts` are the only keys the form doesn't edit; it keeps them when it saves.
 
 ### `settings.json`
 

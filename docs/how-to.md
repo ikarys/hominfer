@@ -5,6 +5,8 @@
 - [Add a model file you already have](#add-a-model-file-you-already-have)
 - [Save start settings as a profile](#save-start-settings-as-a-profile)
 - [Use a model from another application](#use-a-model-from-another-application)
+- [Switch the GPU between models from a script or an agent](#switch-the-gpu-between-models-from-a-script-or-an-agent)
+- [Share the GPU between jobs](#share-the-gpu-between-jobs)
 - [Pass extra arguments to an engine](#pass-extra-arguments-to-an-engine)
 - [See how models are used](#see-how-models-are-used)
 - [Change the theme or the layout](#change-the-theme-or-the-layout)
@@ -101,6 +103,60 @@ Once swapped in, generate through the OpenAI API:
 curl -s http://127.0.0.1:<port>/v1/images/generations -H 'Content-Type: application/json' \
   -d '{"prompt": "a red fox in the snow", "size": "1024x1024", "response_format": "b64_json"}'
 ```
+
+## Share the GPU between jobs
+
+A swap stops the models in its way, even when another job is using one of them. A job avoids that by
+taking a **lease**: "I am using this model" until it is done. It waits its turn when the GPU is busy
+with something else.
+
+```sh
+hominfer lease qwen4 -- ./run-agent.sh                    # any running settings are fine
+hominfer lease qwen4 --profile "Long context" -- ./run-agent.sh
+```
+
+The command starts once the model answers, with its port in `HOMINFER_PORT_MODEL`. The lease is renewed
+while the command runs and released when it ends, fails or gets Ctrl-C; the exit code is the command's.
+
+**Leases are cooperative.** Engine ports are not proxied: a program that calls a model without a lease
+still works, and nothing protects the model it uses.
+
+### The API
+
+| Route | Body | Answer |
+|---|---|---|
+| `POST /api/leases` | `{"model", "holder", "profile"?, "ttl_s"?}` | the lease |
+| `POST /api/leases/<token>/renew` | `{}` | the lease; 404 when unknown or expired |
+| `POST /api/leases/<token>/release` | `{}` | `{"ok": true}`, also when already gone |
+| `GET /api/leases` | | the granted and queued leases, without their tokens |
+
+A lease is `{"token", "model", "holder", "state", "position", "port", "error"}`. No call waits: renew the
+lease on a timer and read its `state`: `queued` (`position` 1 is next), `loading`, `ready` or `failed`
+(see `error`).
+
+- `holder`: who takes the lease, shown on the page and in the errors.
+- `profile`: a profile of the model. Its values are compared with what the model runs with, and the model
+  is restarted when they differ. Without it, any running settings are fine.
+- `ttl_s`: from 5 to 3600, 120 by default. A lease not renewed in that time disappears, queued ones included.
+- `"model": null`: the whole GPU with no model on it (a render, a game editor). The GPU models are stopped,
+  nothing starts.
+
+### Who waits for what
+
+- There is one queue, first come, first served. A lease is granted at once when its model already runs with
+  the right settings, `max_leases` ([models.json](configuration.md#modelsjson)) is not reached and nobody
+  is queued.
+- A swap starts when no lease is left on the models it stops, then gives their running requests up to
+  60 seconds to end (for engines with `metrics.sessions`). After it, the queued leases for the same model
+  and settings are granted together.
+- A model set to run on the CPU (the `device_param` of its engine) starts without waiting for the GPU.
+- `stop`, `swap` and `restart` answer 409 and name the holders when they would stop a leased model, and so
+  does starting a GPU model during a whole-GPU lease. `"force": true` in the body does it anyway and drops
+  those leases: their next renewal answers 404. On the page, **Stop** asks first, then forces.
+- Leases are kept in memory: restarting Hominfer forgets them.
+
+Release a lease before asking for another model that needs the GPU. A job that keeps a lease on one and
+waits for the other waits for itself, and `hominfer swap` is refused by the job's own lease.
 
 ## Pass extra arguments to an engine
 
