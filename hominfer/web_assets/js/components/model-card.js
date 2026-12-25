@@ -27,7 +27,7 @@ export function cardHtml(id, m, hidden) {
       </div>
       <div class="endpoint" data-k="endpoint"></div>
       <p class="desc">${esc(m.desc)}</p>
-      <p class="meta" data-k="leases" hidden></p>
+      <div class="meta" data-k="leases" hidden></div>
       <a class="meta txt-warn" data-k="engBehind" href="/settings" hidden></a>
       <div class="metrics off" data-k="metrics">
         <div class="metric"><div class="m"><i data-k="vramM"></i></div><b data-k="vram">–</b><span data-k="vramHow">VRAM</span></div>
