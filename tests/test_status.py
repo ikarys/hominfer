@@ -54,6 +54,11 @@ def test_on_gpu_inferred_when_the_pids_are_missing():
     assert on_gpu_for({"a": [P(1)], "b": []}, set(), False) == {"a": False, "b": False}
 
 
+def test_a_model_set_to_the_cpu_is_never_inferred_on_the_gpu():
+    # another program holds the VRAM (a game, a render): not this model's
+    assert on_gpu_for({"a": [P(1)], "b": [P(2)]}, set(), True, {"a"}) == {"a": False, "b": True}
+
+
 @pytest.mark.parametrize("pids, running, util, ok", [
     (set(), False, 0, True),      # idle: measure
     ({9}, False, 0, False),       # a compute PID: not the idle baseline

@@ -118,7 +118,7 @@ class Supervisor:
             # (util ~ 0): attribute the GPU to VRAM allocated beyond the idle baseline, not to the
             # instantaneous activity (which flickers with every request).
             allocated = bool(gpu) and (gpu["used"] - self.baseline_mib()) > 256
-            on_gpu = on_gpu_for(procs, gpu["pids"], allocated) if gpu else {mid: False for mid in procs}
+            on_gpu = on_gpu_for(procs, gpu["pids"], allocated, self._on_cpu()) if gpu else {mid: False for mid in procs}
         with self.lock:
             for mid, sample in samples.items():
                 session_rules.record(self.sessions.setdefault(mid, session_rules.new_stats()), sample, time.time())
@@ -150,6 +150,12 @@ class Supervisor:
         if self.events:
             names = {mid: m["name"] for mid, m in self.registry.models.items()}
             self.events.extend(event_rules.diff(prev, self.snapshot, self.snapshot["time"], names))
+
+    def _on_cpu(self):
+        """The models started here with their device set to the CPU."""
+        models, engines = self.registry.models, self.registry.engines
+        return {mid for mid, run in list(self.runs.items()) if mid in models and not engine_rules.uses_gpu(
+            engines[models[mid]["engine_id"]], models[mid]["fixed"] | run["opts"])}
 
     def _gpu_mem(self, gpu, procs):
         """{model id: GPU memory in MiB} when the driver reports it per process, else None."""
