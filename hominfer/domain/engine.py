@@ -123,6 +123,13 @@ def with_default(raw, eid, key, value):
     return {**raw, eid: {**raw[eid], "params": {**params, key: spec}}}
 
 
+def uses_gpu(e, params):
+    """A model started with these params uses the GPU: always, unless its engine has a device param set
+    to cpu ("auto" may pick the GPU)."""
+    dev = e.get("device_param")
+    return not dev or params.get(dev, e["params"][dev].get("default", "")) != "cpu"
+
+
 def build_command(e, mid, model, params, *, vram_need, free_vram, models_dir):
     """Engine + models.json entry + chosen params -> (argv, env, VRAM to reserve).
 

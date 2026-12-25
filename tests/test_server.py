@@ -17,6 +17,7 @@ def request(raw):
     import socket
     import threading
     app = SimpleNamespace(supervisor=SimpleNamespace(snapshot={"ready": False}),
+                          leases=SimpleNamespace(list=lambda: []),
                           registry=SimpleNamespace(reload_models=lambda: None))
     a, b = socket.socketpair()
     def serve():  # the server, not the handler, closes the connection

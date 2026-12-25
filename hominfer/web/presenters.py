@@ -8,6 +8,10 @@ def _choices(values):
     return [[x, loc(label)] for x, label in values]
 
 
+def status(app):
+    return app.supervisor.snapshot | {"leases": app.leases.list()}
+
+
 def models(app):
     reg = app.registry
     out = {}

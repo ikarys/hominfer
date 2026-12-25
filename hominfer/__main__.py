@@ -10,9 +10,9 @@ from .web.server import serve
 
 
 def main():
-    if sys.argv[1:2] == ["swap"]:
-        from .cli import swap
-        sys.exit(swap(sys.argv[2:]))
+    if sys.argv[1:2] in (["swap"], ["lease"]):
+        from . import cli
+        sys.exit(getattr(cli, sys.argv[1])(sys.argv[2:]))
     config.migrate_legacy_config()
     config.CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -28,6 +28,7 @@ def main():
         signal.signal(sig, stop)
     app.supervisor.poll()
     threading.Thread(target=app.supervisor.run_forever, args=(config.POLL_S,), daemon=True).start()
+    threading.Thread(target=app.leases.run_forever, daemon=True).start()
     threading.Thread(target=app.live.run_forever, daemon=True).start()
     print(f"Hominfer: http://{host}:{port}   (Ctrl+C to stop)", flush=True)
     server.serve_forever()

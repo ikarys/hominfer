@@ -45,6 +45,8 @@ def validate(mid, c, engines, *, listen_port, file_exists=lambda p: Path(p).is_f
     need(isinstance(c.get("port"), int) and 1024 <= c["port"] <= 65535 and c["port"] != listen_port, "cfg.port")
     need(re.fullmatch(r"[\w-]*", str(c.get("task", ""))), "cfg.task")
     need(isinstance(c.get("vram_mib", 0), int) and c.get("vram_mib", 0) >= 0, "cfg.vram")
+    limit = c.get("max_leases")
+    need(limit is None or (type(limit) is int and limit >= 1), "cfg.max_leases")
     if e["needs_file"]:
         need(isinstance(c.get("file"), str) and file_exists(c["file"]), "cfg.file_missing", file=c.get("file"))
         need(Path(c["file"]).suffix in e["file_ext"], "cfg.file_ext", engine=loc(e["label"]),
@@ -75,7 +77,7 @@ def resolve(mid, c, e, *, vram_mib):
         "procs": e["procs"], "match": c.get("file") if e.get("match_file") else None,
         "conflicts": {int(k): v for k, v in c.get("conflicts", {}).items()},
         "fixed": {k: str(v) for k, v in params.items() if not isinstance(v, list)},
-        "vram_mib": vram_mib,
+        "vram_mib": vram_mib, "max_leases": c.get("max_leases"),
         "options": [{"key": k, "label": e["params"][k]["label"], "choices": labelled(e["params"][k], v),
                      "default": choices_of(v)[0][0]}
                     for k, v in params.items() if isinstance(v, list)],
@@ -91,3 +93,12 @@ def clean_options(model, opts):
         v = str(opts.get(o["key"], o["default"]))
         clean[o["key"]] = v if v in [c[0] for c in o["choices"]] else o["default"]
     return clean
+
+
+def profile_options(model, name):
+    """The option values of a profile (LaunchError when unknown). Its params that are not a menu are
+    fixed in models.json: they never differ between two runs."""
+    if name not in model["profiles"]:
+        raise LaunchError(tr("lease.unknown_profile", name=name, names=", ".join(model["profiles"])))
+    keys = {o["key"] for o in model["options"]}
+    return {k: str(v) for k, v in model["profiles"][name].items() if k in keys}

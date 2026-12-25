@@ -62,13 +62,32 @@ def _set_profile(app, match, body):
     return OK
 
 
+def _by_hand(app, action, mid, body):
+    """{"force": true} next to the start options: do it even if it breaks a lease."""
+    return app.leases.by_hand(action, _model(app, mid), body, body.pop("force", None) is True)
+
+
 def _start_stop(app, match, body):
-    mid = _model(app, match[2])
-    if match[1] == "start":
-        app.supervisor.start(mid, body)
-    else:
-        app.supervisor.stop(mid)
-    return _then_poll(app)
+    action, mid = match[1], match[2]
+    with _by_hand(app, action, mid, body):
+        if action == "start":
+            app.supervisor.start(mid, body)
+        else:
+            app.supervisor.stop(mid)
+        return _then_poll(app)
+
+
+def _swap_restart(app, match, body):
+    action, mid = match[1], match[2]
+    with _by_hand(app, action, mid, body):
+        return getattr(app.swapper, action)(mid, body)
+
+
+def _renew(app, match, body):
+    lease = app.leases.renew(match[1])
+    if not lease:
+        raise NotFound
+    return lease
 
 
 def _download(app, body):
@@ -126,7 +145,7 @@ def _do(action):
 
 
 ROUTES = [
-    Route("GET", re.compile(r"/api/status"), lambda app, m, b: app.supervisor.snapshot),
+    Route("GET", re.compile(r"/api/status"), lambda app, m, b: presenters.status(app)),
     Route("GET", re.compile(r"/api/stats"), lambda app, m, b: _stats(app, b)),
     Route("GET", re.compile(r"/api/events"), lambda app, m, b: _events(app, b)),
     Route("GET", re.compile(r"/api/live"), lambda app, m, b: _live(app, b)),
@@ -150,8 +169,11 @@ ROUTES = [
     Route("GET", re.compile(r"/api/folders"), lambda app, m, b: folders.browse(b.get("path"))),
     Route("POST", re.compile(r"/api/settings"), _do(lambda app, m, b: app.settings.update(b))),
     Route("POST", re.compile(r"/api/(start|stop)/(\w+)"), _start_stop),
-    Route("POST", re.compile(r"/api/swap/(\w+)"), lambda app, m, b: app.swapper.swap(_model(app, m[1]), b)),
-    Route("POST", re.compile(r"/api/restart/(\w+)"), lambda app, m, b: app.swapper.restart(_model(app, m[1]), b)),
+    Route("POST", re.compile(r"/api/(swap|restart)/(\w+)"), _swap_restart),
+    Route("GET", re.compile(r"/api/leases"), lambda app, m, b: app.leases.list()),
+    Route("POST", re.compile(r"/api/leases"), lambda app, m, b: app.leases.request(b)),
+    Route("POST", re.compile(r"/api/leases/(\w+)/renew"), _renew),
+    Route("POST", re.compile(r"/api/leases/(\w+)/release"), _do(lambda app, m, b: app.leases.release(m[1]))),
     Route("POST", re.compile(r"/api/command/(\w+)"),
           lambda app, m, b: app.supervisor.preview(_model(app, m[1]), b)),
 ]

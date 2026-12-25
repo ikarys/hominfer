@@ -29,6 +29,9 @@ def test_valid_model():
     ({"params": {"fa": "maybe"}}, "not in on, off"),
     ({"params": {"ctx": "8192; rm -rf"}}, "invalid value"),
     ({"extra_args": ["--a b"]}, "extra_args"),
+    ({"max_leases": 0}, "max_leases"),
+    ({"max_leases": True}, "max_leases"),
+    ({"max_leases": "2"}, "max_leases"),
     ({"profiles": {"Big": {"ctx": "65536"}}}, "not in the menu"),
 ])
 def test_invalid_model(change, message):
@@ -58,6 +61,20 @@ def test_clean_options_keeps_only_menu_values():
     m = model_rules.resolve("my_model", GOOD, ENGINES["test"], vram_mib=0)
     assert model_rules.clean_options(m, {"ctx": "4096", "evil": "x"}) == {"ctx": "4096"}
     assert model_rules.clean_options(m, {"ctx": "999999"}) == {"ctx": "8192"}
+
+
+def test_max_leases_is_optional():
+    validate(GOOD | {"max_leases": 2})
+    limits = [model_rules.resolve("m", c, ENGINES["test"], vram_mib=0)["max_leases"]
+              for c in (GOOD, GOOD | {"max_leases": 2})]
+    assert limits == [None, 2]
+
+
+def test_profile_options_leave_out_what_is_fixed():
+    m = model_rules.resolve("m", GOOD | {"profiles": {"Small": {"ctx": "4096", "fa": "on"}}}, ENGINES["test"], vram_mib=0)
+    assert model_rules.profile_options(m, "Small") == {"ctx": "4096"}
+    with pytest.raises(LaunchError, match="Small"):
+        model_rules.profile_options(m, "Big")
 
 
 def test_vram_estimate():
