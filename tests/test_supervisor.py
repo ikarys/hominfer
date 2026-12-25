@@ -108,3 +108,16 @@ def test_a_slow_kill_does_not_forget_the_run_started_meanwhile(monkeypatch, tmp_
     s.stopping.add("m0")
     s._kill("m0", [])
     assert s.runs["m0"]["popen"] is new and "m0" not in s.stopping
+
+
+def test_a_model_started_on_the_cpu_is_not_on_the_gpu_whatever_uses_the_vram(monkeypatch, tmp_path):
+    gpu = {"used": 9000, "total": 32000, "util": 20, "pids": set()}
+    s = make(monkeypatch, tmp_path, lambda port, path: True, gpu=gpu)
+    s.registry.engines = {"e": {"device_param": "device", "params": {"device": {"default": "cuda"}}}}
+    for m in s.registry.models.values():
+        m["fixed"] = {}
+    for mid, device in (("m0", "cpu"), ("m1", "cuda")):
+        s.runs[mid] = {"popen": SimpleNamespace(poll=lambda: None), "opts": {"device": device}, "env": {},
+                       "vram_before": None, "vram_load": None, "watch": {"ready": False, "fails": 0}}
+    s.poll()
+    assert {mid: v["on_gpu"] for mid, v in s.snapshot["models"].items()} == {"m0": False, "m1": True, "m2": True}

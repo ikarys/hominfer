@@ -11,13 +11,17 @@ Layers whose dependencies point inwards: `web` → `services` → `domain`, with
 | Layer | Role |
 |---|---|
 | `web/` | HTTP: route table (URL → service call), presenters (JSON for the page), page rendering, static files, server (transport, errors) |
-| `services/` | use cases: `supervisor` (start / stop / measure), `registry` (engines.json + models.json), `model_editor`, `swap` (stop what's in the way, start, wait until ready; also `restart` with other settings), `live` (usage counters of the ready models read every second, 15 minutes of per-second rates in memory, served by `GET /api/live?since=<t>`), `library`, `downloads`, `catalog` (engine installs), `updates`, `events` (in-memory log of what happened, served by `GET /api/events?since=<id>`), `hub` (Hugging Face verdicts), `settings`, `folders` (folder picker), `jobs` (background jobs) |
-| `domain/` | pure rules: engine command building, model validation, compatibility verdicts, card state and VRAM, `events` (what changed between two status snapshots), `live` (a per-second point from two counter reads) |
+| `services/` | use cases: `supervisor` (start / stop / measure), `registry` (engines.json + models.json), `model_editor`, `swap` (stop what's in the way, start, wait until ready; also `restart` with other settings), `leases` (who uses a model, the queue for the GPU, and the thread that runs their swaps), `live` (usage counters of the ready models read every second, 15 minutes of per-second rates in memory, served by `GET /api/live?since=<t>`), `library`, `downloads`, `catalog` (engine installs), `updates`, `events` (in-memory log of what happened, served by `GET /api/events?since=<id>`), `hub` (Hugging Face verdicts), `settings`, `folders` (folder picker), `jobs` (background jobs) |
+| `domain/` | pure rules: engine command building, model validation, compatibility verdicts, card state and VRAM, `events` (what changed between two status snapshots), `leases` (who is granted, who waits, what a swap may stop), `live` (a per-second point from two counter reads) |
 | `infra/` | system access: GPU (`nvidia-smi`, amdgpu sysfs), processes, network, files, Hugging Face, git, sleep inhibition |
 
 - `app.py` wires the services together (composition root); `__main__.py` starts the server.
 - `config.py` holds paths and environment settings; `i18n.py` the translations; `errors.py` the one
   error type shown to the user (`LaunchError`).
+- Leases live in memory. A request only reads or changes the list, under a lock that is never held during a
+  swap, a gauge read or a health check. The start / stop / swap / restart routes go through
+  `leases.by_hand`, which refuses what would break a lease. Leases are cooperative: engine ports are not
+  proxied, so a client that takes no lease can still use a model.
 - Engines run as child processes. They get `PR_SET_PDEATHSIG`, so they stop with the launcher even when
   it is killed.
 
@@ -32,7 +36,7 @@ Layers whose dependencies point inwards: `web` → `services` → `domain`, with
 | `js/main.js` | entry point: picks the view, wires the components, reloads on events |
 | `js/views/` | `dashboard` (system panel + cards), `models-table`, `library`, `settings` |
 | `js/components/` | `model-card`, `event-log`, `model-form`, `hf-browser`, `engine-catalog`, `folder-picker`, `sparkline` |
-| `js/*.js` | `api`, `state` (what the page knows), `events` (tiny bus), `i18n` (`t()`), `dom`, `format`, `theme` |
+| `js/*.js` | `api`, `leases` (who holds a model), `state` (what the page knows), `events` (tiny bus), `i18n` (`t()`), `dom`, `format`, `theme` |
 
 ## Translations
 

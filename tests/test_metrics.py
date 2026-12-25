@@ -158,6 +158,15 @@ def test_engine_metrics_reads_sessions_gauges():
     assert svc.samples() == {"m": {"running": 2, "limit": 4}}
 
 
+def test_running_requests_are_read_fresh():
+    eng = {"metrics": {"path": "/m", "show": [], "sessions": {"running": "run"}}}
+    models = {"m": {"port": 1, "engine_id": "e"}, "plain": {"port": 2, "engine_id": "p"}}
+    reg = type("R", (), {"models": models, "engines": {"e": eng, "p": {}}})()
+    texts = iter(["run 2\n", "run 0\n", None])
+    svc = EngineMetrics(reg, lambda port, path: next(texts))
+    assert [svc.running("m") for _ in range(3)] == [2, 0, None] and svc.running("plain") is None
+
+
 def test_engine_metrics_reads_usage_counters():
     eng = {"metrics": {"path": "/m", "show": [{"label": "A", "value": "a"}], "usage": {"prompt": "p", "cached": "c"}}}
     reg = type("R", (), {"models": {"m": {"port": 1, "engine_id": "e"}}, "engines": {"e": eng}})()

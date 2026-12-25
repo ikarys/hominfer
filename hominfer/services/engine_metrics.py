@@ -39,6 +39,15 @@ class EngineMetrics:
         engines with `sessions` or `usage`."""
         return {mid: c[2] for mid, c in self.cache.items() if c[2]}
 
+    def running(self, mid):
+        """Requests the engine is serving now, read fresh (not from the cache); None when it has no such gauge."""
+        m = self.registry.models[mid]
+        spec = self.registry.engines[m["engine_id"]].get("metrics", {})
+        if "sessions" not in spec:
+            return None
+        _items, sample, _raw = self._read(m["port"], spec, None)
+        return (sample or {}).get("running")
+
     def _read(self, port, spec, last):
         """last: (seconds since the previous read, its samples) or None."""
         try:

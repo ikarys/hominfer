@@ -11,7 +11,7 @@ class FakeSupervisor:
 
     def __init__(self, up, on_gpu, load=2, no_vram=0, dies=False):
         self.up, self.on_gpu, self.load, self.no_vram, self.dies = set(up), set(on_gpu), load, no_vram, dies
-        self.loading, self.stopping, self.calls = {}, set(), []
+        self.loading, self.stopping, self.calls, self.opts = {}, set(), [], {}
         self.snapshot = {}
 
     def poll(self):
@@ -23,9 +23,11 @@ class FakeSupervisor:
 
     def _view(self, mid):
         if self.dies and mid in self.loading and self.loading[mid] <= 0:
-            return {"pids": [], "on_gpu": False, "state": "error", "error": "boom"}
+            return {"pids": [], "on_gpu": False, "managed": False, "state": "error", "error": "boom",
+                    "opts": None}
         state = "starting" if self.loading.get(mid, 0) > 0 else "ready" if mid in self.up else "stopped"
-        return {"pids": [1] if mid in self.up else [], "on_gpu": mid in self.on_gpu, "state": state, "error": None}
+        return {"pids": [1] if mid in self.up else [], "on_gpu": mid in self.on_gpu, "state": state, "error": None,
+                "managed": mid in self.up, "opts": self.opts.get(mid)}
 
     def stop(self, mid):
         self.calls.append(("stop", mid))
@@ -37,6 +39,7 @@ class FakeSupervisor:
             self.no_vram -= 1
             raise NoVram("no vram")
         self.up.add(mid)
+        self.opts[mid] = opts
         self.loading[mid] = self.load
 
 
@@ -89,3 +92,25 @@ def test_restart_reports_an_engine_that_dies():
     sup = FakeSupervisor(up={"llm"}, on_gpu={"llm"}, dies=True)
     with pytest.raises(LaunchError):
         swapper(sup).restart("llm", {})
+
+
+def test_swap_with_an_exact_list_stops_only_those_and_can_restart_the_target():
+    sup = FakeSupervisor(up={"llm", "img", "embed"}, on_gpu={"llm", "img"})
+    assert swapper(sup).swap("llm", {"ctx": "8"}, stops=["llm"]) == {"state": "ready", "stopped": ["llm"]}
+    assert sup.calls == [("stop", "llm"), ("start", "llm")] and sup.opts["llm"] == {"ctx": "8"}
+
+
+def test_swap_to_no_model_only_stops():
+    sup = FakeSupervisor(up={"llm", "embed"}, on_gpu={"llm"})
+    assert swapper(sup).swap(None, {}, stops=["llm"]) == {"state": "ready", "stopped": ["llm"]}
+    assert sup.up == {"embed"}
+
+
+def test_swap_fails_soon_when_the_target_is_stopped_while_it_loads():
+    sup = FakeSupervisor(up=set(), on_gpu=set(), load=10**6)
+    sw = swapper(sup, timeout_s=600)
+    tick = sw.sleep
+    sw.sleep = lambda s: (tick(s), sup.stop("img") if sw.clock() == 3 else None)
+    with pytest.raises(LaunchError):
+        sw.swap("img", {})
+    assert sw.clock() < 20

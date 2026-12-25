@@ -37,16 +37,17 @@ def model_vram(mid, on_gpu, used_mib, baseline_mib, baseline_measured, load_mib,
     return None, "shared"
 
 
-def on_gpu_for(procs, pids, allocated):
+def on_gpu_for(procs, pids, allocated, on_cpu=()):
     """procs: {model id: processes}; pids: the PIDs nvidia-smi reports as using the GPU;
-    allocated: VRAM is allocated beyond the idle baseline. -> {model id: uses the GPU}.
+    allocated: VRAM is allocated beyond the idle baseline; on_cpu: models started with their device set to
+    cpu. -> {model id: uses the GPU}.
 
     Under WSL the PIDs can be empty while a model uses the GPU (driver 617.x): attribute the
-    GPU to the running models when VRAM is allocated (a loaded model keeps it, even at util 0)."""
+    GPU to the running models (but those set to the CPU) when VRAM is allocated (a loaded model keeps it, even at util 0)."""
     out = {mid: any(p.pid in pids for p in ps) for mid, ps in procs.items()}
     if not pids and allocated:
         for mid, ps in procs.items():
-            if ps:
+            if ps and mid not in on_cpu:
                 out[mid] = True
     return out
 

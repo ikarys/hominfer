@@ -4,6 +4,7 @@
 import { $, esc, repaint } from "../../js/dom.js";
 import { decimal, dur, gb, metric } from "../../js/format.js";
 import { t } from "../../js/i18n.js";
+import { leaseText } from "../../js/leases.js";
 import { state } from "../../js/state.js";
 import { hint, info } from "./info.js";
 import { busy } from "./launch.js";
@@ -210,6 +211,7 @@ function mainSkeleton(id) {
   return `<article class="ck-panel ck-run" data-run="${esc(id)}" aria-labelledby="run-${esc(id)}">
     <div class="ck-runhead"><h2 id="run-${esc(id)}">${esc(m.name)}</h2><span data-k="pill"></span>
       <span class="ck-note" data-k="profile"></span><span class="ck-eps" data-k="eps"></span><span data-k="acts" class="ck-actwrap"></span></div>
+    <p class="ck-note" data-k="leases" hidden></p>
     <p class="ck-msg" data-k="msg" hidden></p>
     <div class="ck-kpis" data-k="kpis"></div>
     <div data-k="charts" hidden>
@@ -235,6 +237,9 @@ function updateMain(el, id, s, st) {
   if (epsEl.dataset.html !== eps) epsEl.innerHTML = epsEl.dataset.html = eps;
   const acts = actions(id, m, s), actsEl = $("[data-k=acts]", el);
   if (actsEl.dataset.html !== acts) actsEl.innerHTML = actsEl.dataset.html = acts;
+  const leases = $("[data-k=leases]", el);
+  leases.textContent = leaseText(id, st);
+  leases.hidden = !leases.textContent;
   const msg = $("[data-k=msg]", el);
   msg.hidden = !s.error;
   msg.textContent = s.error || "";
@@ -261,6 +266,7 @@ function rowHtml(id, s, st) {
     <div class="ck-oname"><b>${esc(m.name)}</b><span>${esc(m.engine)} · ${esc(state.kinds[m.kind] || m.kind)} · :${esc(m.port)}</span></div>
     ${pill(s)}${cells.map(([v, k]) => `<div class="ck-ocell"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("")}
     <span class="ck-eps">${endpoints(m, s, st)}</span>${actions(id, m, s)}
+    ${leaseText(id, st) ? `<p class="ck-note">${esc(leaseText(id, st))}</p>` : ""}
     ${s.error ? `<p class="ck-msg">${esc(s.error)}</p>` : ""}</div>`;
 }
 

@@ -4,6 +4,7 @@ import { eventItems, pollEvents } from "../../js/components/event-log.js";
 import { $, esc } from "../../js/dom.js";
 import { emit } from "../../js/events.js";
 import { t } from "../../js/i18n.js";
+import { confirmStop } from "../../js/leases.js";
 import { state } from "../../js/state.js";
 import { renderWindowsGpu } from "../../js/views/dashboard.js";
 import { updateBand } from "./band.js";
@@ -92,9 +93,10 @@ async function copy(button) {
 
 async function runAction(id, act, button) {
   if (act === "restart") return openRestart(id);
-  if (!confirm(t("ui.card.stop_confirm", { name: state.models[id].name }))) return;
+  const body = confirmStop(id);
+  if (!body) return;
   button.disabled = true;
-  try { await api(`/api/stop/${id}`, {}); } catch (err) { $("#conn").textContent = err.message; }
+  try { await api(`/api/stop/${id}`, body); } catch (err) { $("#conn").textContent = err.message; }
   emit("poll");
 }
 

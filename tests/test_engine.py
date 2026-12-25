@@ -108,3 +108,10 @@ def test_with_default_empty_removes():
 def test_with_default_rejects(eid, key, value):
     with pytest.raises(LaunchError):
         engine_rules.with_default(RAW, eid, key, value)
+
+
+def test_a_model_uses_the_gpu_unless_its_device_is_the_cpu():
+    assert engine_rules.uses_gpu(make_engine(), {})
+    e = make_engine(command=["serve"], params={"dev": {"label": "Device", "default": "cpu"}}, device_param="dev")
+    assert [engine_rules.uses_gpu(e, p) for p in ({}, {"dev": "cpu"}, {"dev": "cuda"}, {"dev": "auto"})] == \
+        [False, False, True, True]
