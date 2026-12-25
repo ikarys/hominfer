@@ -101,7 +101,7 @@
 .ck-acts { display: flex; gap: 8px; }
 .ck-acts button, .ck-lrow .ck-go { min-height: 38px; }
 .ck-stop { color: var(--err); }
-.ck-run .ck-msg { margin-top: 10px; }
+.ck-run .ck-msg, .ck-run > .ck-note { margin-top: 10px; }
 .ck-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 12px 0 4px;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .ck-kpis:empty { display: none; }
@@ -158,7 +158,7 @@
 .ck-oname span, .ck-ocell span { display: block; font-size: 13px; color: var(--muted); }
 .ck-ocell b { font: 600 16px var(--font-mono); font-variant-numeric: tabular-nums; }
 .ck-orow .ck-acts { margin-left: auto; }
-.ck-orow .ck-msg { flex-basis: 100%; }
+.ck-orow .ck-msg, .ck-orow > .ck-note { flex-basis: 100%; }
 
 /* favourite star (Launch and Models rows) */
 .ck-fav { background: none; border: 0; padding: 4px 10px; font-size: 18px; line-height: 1; color: var(--faint); cursor: pointer; }

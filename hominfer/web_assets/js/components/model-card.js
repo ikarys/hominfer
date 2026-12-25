@@ -4,6 +4,7 @@ import { $, esc } from "../dom.js";
 import { emit } from "../events.js";
 import { decimal, dur, gb, initials, metric } from "../format.js";
 import { t } from "../i18n.js";
+import { confirmStop, leaseText } from "../leases.js";
 import { seg, state } from "../state.js";
 import { openModelForm } from "./model-form.js";
 import { fill, spark, track } from "./sparkline.js";
@@ -26,6 +27,7 @@ export function cardHtml(id, m, hidden) {
       </div>
       <div class="endpoint" data-k="endpoint"></div>
       <p class="desc">${esc(m.desc)}</p>
+      <p class="meta" data-k="leases" hidden></p>
       <a class="meta txt-warn" data-k="engBehind" href="/settings" hidden></a>
       <div class="metrics off" data-k="metrics">
         <div class="metric"><div class="m"><i data-k="vramM"></i></div><b data-k="vram">–</b><span data-k="vramHow">VRAM</span></div>
@@ -132,10 +134,11 @@ function toggleCmd(id, card) {
 }
 
 async function startStop(id, card, button, act) {
-  if (act === "stop" && !confirm(t("ui.card.stop_confirm", { name: state.models[id].name }))) return;
+  const body = act === "start" ? chosenOptions(card) : confirmStop(id);
+  if (!body) return;
   button.disabled = true;
   try {
-    await api(`/api/${act}/${id}`, act === "start" ? chosenOptions(card) : {});
+    await api(`/api/${act}/${id}`, body);
     if (act === "start") { openLogs.add(id); $("[data-k=log]", card).hidden = false; }
   } catch (err) { showError(card, err); }
   emit("poll");
@@ -220,6 +223,9 @@ export function updateCard(id, s, st) {
   updateMetrics(id, card, s, st, running);
   updateEngineMetrics(card, s.metrics);
   updateSessions(card, s.sessions);
+  const leases = $("[data-k=leases]", card);
+  leases.textContent = leaseText(id, st);
+  leases.hidden = !leases.textContent;
   const eb = $("[data-k=engBehind]", card);
   eb.hidden = !s.engine_behind;
   if (s.engine_behind) eb.textContent = t("ui.card.engine_behind", { n: s.engine_behind });
